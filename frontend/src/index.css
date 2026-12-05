@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #f8fafc;
+    color: #0f172a;
+    font-family:
+      "Inter",
+      "Plus Jakarta Sans",
+      "Noto Sans Kannada",
+      "Noto Sans Devanagari",
+      "Noto Sans Tamil",
+      "Noto Sans Telugu",
+      system-ui,
+      -apple-system,
+      sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family:
+      "Plus Jakarta Sans",
+      "Inter",
+      "Noto Sans Kannada",
+      "Noto Sans Devanagari",
+      "Noto Sans Tamil",
+      "Noto Sans Telugu",
+      system-ui,
+      sans-serif;
+  }
+
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+}
+
+.tap-target {
+  min-height: 48px;
+}
