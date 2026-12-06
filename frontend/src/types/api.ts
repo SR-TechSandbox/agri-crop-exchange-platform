@@ -83,6 +83,7 @@ export interface SellEvent {
   commodity_id: number;
   grade: CropGrade;
   sell_mode: SellMode;
+  allow_split: boolean;
   original_qty_kg: string;
   remaining_qty_kg: string;
   pincode: string;
@@ -96,12 +97,36 @@ export interface SellEvent {
   created_at: string;
 }
 
+export interface SellEventListItem {
+  event_id: string;
+  root_event_id: string;
+  parent_event_id: string | null;
+  commodity_id: number;
+  commodity_name: string;
+  category: CommodityCategory;
+  grade: CropGrade;
+  sell_mode: SellMode;
+  quantity_kg: string;
+  original_qty_kg: string;
+  remaining_qty_kg: string;
+  pincode: string;
+  district: string;
+  status: SellEventStatus;
+  quote_count: number;
+  allow_split: boolean;
+  notes: string | null;
+  freeze_at: string;
+  expires_at: string;
+  created_at: string;
+}
+
 export interface SellEventCreatePayload {
   commodity_id: number;
   grade: CropGrade;
   quantity_kg: number;
   pincode: string;
   sell_mode?: SellMode;
+  allow_split?: boolean;
   max_radius_km?: number;
   max_buyers?: number;
   notes?: string;
@@ -191,6 +216,20 @@ export interface Order {
   created_at: string;
 }
 
+export interface EnrichedOrder extends Order {
+  commodity_id: number;
+  commodity_name: string;
+  category: CommodityCategory;
+  grade: CropGrade;
+  pincode: string;
+  district: string;
+  buyer_name: string;
+  buyer_type: BuyerType;
+  gross_price_per_kg: string;
+  logistics_cost_inr: string;
+  pickup_date: string;
+}
+
 export interface AcceptSingleResponse {
   order: Order;
   event: SellEvent;
@@ -246,6 +285,7 @@ export interface MatchedOpenEvent {
   commodity_name: string;
   grade: CropGrade;
   sell_mode: SellMode;
+  allow_split: boolean;
   original_qty_kg: string;
   remaining_qty_kg: string;
   pincode: string;
@@ -291,4 +331,10 @@ export interface SystemConfigItem {
   config_value: string;
   description: string | null;
   updated_at: string;
+}
+
+export interface PortalMetrics {
+  page_hits: number;
+  requests_served: number;
+  unique_visitors: number;
 }

@@ -6,8 +6,8 @@ export function LanguageSwitcher() {
   const { lang, setLang } = useI18n();
 
   return (
-    <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-100 px-2 py-1 text-slate-700">
-      <Globe className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+    <div className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-300 bg-white px-2.5 py-1 text-slate-700 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-all hover:border-violet-300 hover:bg-violet-50">
+      <Globe className="h-3.5 w-3.5 shrink-0 text-violet-600" />
       <select
         aria-label="Language selector"
         value={lang}

@@ -73,6 +73,9 @@ class SellEvent(Base):
     )
     max_radius_km: Mapped[int | None] = mapped_column(Integer, nullable=True)
     max_buyers: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    allow_split: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("true"), default=True
+    )
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     freeze_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

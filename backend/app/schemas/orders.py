@@ -6,7 +6,7 @@ from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.core.pii import NoPIIOptionalStr
-from app.models.enums import CropGrade, OrderStatus
+from app.models.enums import BuyerType, CommodityCategory, CropGrade, OrderStatus
 
 
 class OrderOut(BaseModel):
@@ -23,6 +23,20 @@ class OrderOut(BaseModel):
     status: OrderStatus
     notes: str | None = None
     created_at: datetime
+
+
+class EnrichedOrderOut(OrderOut):
+    commodity_id: int
+    commodity_name: str
+    category: CommodityCategory
+    grade: CropGrade
+    pincode: str
+    district: str
+    buyer_name: str
+    buyer_type: BuyerType
+    gross_price_per_kg: Decimal
+    logistics_cost_inr: Decimal
+    pickup_date: str
 
 
 class OrderRenegotiateRequest(BaseModel):

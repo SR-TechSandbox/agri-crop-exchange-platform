@@ -37,6 +37,9 @@ class Settings(BaseSettings):
 
     SEED_DATA_DIR: str = "data/seed"
     MIN_INTRA_TOWN_DISTANCE_KM: float = 5.0
+    ADMIN_API_KEY: str = ""
+    METRICS_SALT: str = "cropxchange-zero-pii-visitor-salt-v1"
+    CORS_ORIGINS: str = ""
 
     @property
     def async_database_url(self) -> str:

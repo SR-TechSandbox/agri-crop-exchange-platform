@@ -196,10 +196,13 @@ async def _simulate_single_buyer_quote(
 
         event_rem = event.remaining_qty_kg
         if remaining_demand > Decimal("0"):
+            if not event.allow_split and remaining_demand < event_rem:
+                return False
             is_surplus = False
-            offered_qty = min(event_rem, remaining_demand)
+            offered_qty = event_rem if not event.allow_split else min(event_rem, remaining_demand)
             if (
-                event.sell_mode == SellMode.DISTRIBUTED
+                event.allow_split
+                and event.sell_mode == SellMode.DISTRIBUTED
                 and buyer.buyer_type == BuyerType.LOCAL_VENDOR
                 and offered_qty > Decimal("400")
             ):
@@ -209,7 +212,7 @@ async def _simulate_single_buyer_quote(
             gross_price = _q2(modal_price * price_factor)
         else:
             is_surplus = True
-            if event.sell_mode == SellMode.SINGLE:
+            if event.sell_mode == SellMode.SINGLE or not event.allow_split:
                 offered_qty = event_rem
             else:
                 offered_qty = min(event_rem, Decimal(rng.randint(150, 500)))
@@ -239,8 +242,12 @@ async def _simulate_single_buyer_quote(
             gross_price = min_gross
 
         allow_partial = (
-            buyer.buyer_type == BuyerType.ONDC_SELLER_APP
-            or offered_qty >= event_rem
+            False
+            if not event.allow_split
+            else (
+                buyer.buyer_type == BuyerType.ONDC_SELLER_APP
+                or offered_qty >= event_rem
+            )
         )
 
         quote_payload = BuyQuoteCreate(

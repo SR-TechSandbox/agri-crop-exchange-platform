@@ -29,7 +29,7 @@ IST = ZoneInfo("Asia/Kolkata")
 DEMAND_RANGES: dict[BuyerType, tuple[int, int]] = {
     BuyerType.APMC: (2000, 15000),
     BuyerType.ENAM: (2000, 15000),
-    BuyerType.ONDC_SELLER_APP: (500, 3000),
+    BuyerType.ONDC_SELLER_APP: (200, 1500),
     BuyerType.LOCAL_VENDOR: (100, 800),
 }
 
@@ -39,6 +39,9 @@ POPULAR_CROP_KEYWORDS: tuple[str, ...] = (
     "tomato",
     "onion",
     "potato",
+    "capsicum",
+    "carrot",
+    "brinjal",
     "ragi",
     "maize",
     "mango",
@@ -119,8 +122,8 @@ def seed_daily_demand(target_date: date | None = None) -> dict[str, int | str]:
                 # Always advance RNG deterministically even if row already exists
                 target_val = Decimal(rng.randint(low, high))
                 is_exhausted = rng.random() < SURPLUS_EXHAUSTION_PROB
-                # Guarantee active demand for flagship APMCs & demo-pincode buyers on popular crops
-                if is_priority and _is_popular_crop(cname):
+                # Guarantee active demand for flagship APMCs, demo-pincode buyers, and ONDC Seller Apps on popular crops
+                if (is_priority or buyer_type == BuyerType.ONDC_SELLER_APP) and _is_popular_crop(cname):
                     is_exhausted = False
                 remaining_val = Decimal("0.00") if is_exhausted else target_val
                 if is_exhausted:
@@ -140,6 +143,32 @@ def seed_daily_demand(target_date: date | None = None) -> dict[str, int | str]:
                         remaining_val,
                     )
                 )
+
+        # Ensure existing ONDC Seller App rows on popular crops have active non-zero demand
+        ondc_ids = [
+            bid
+            for bid, btype, _, _, _ in buyers
+            if btype == BuyerType.ONDC_SELLER_APP
+        ]
+        popular_commodity_ids = [
+            cid for cid, cname in commodities if _is_popular_crop(cname)
+        ]
+        if ondc_ids and popular_commodity_ids:
+            zero_ondc_rows = session.scalars(
+                select(BuyerDailyDemand).where(
+                    BuyerDailyDemand.demand_date == demand_date,
+                    BuyerDailyDemand.buyer_id.in_(ondc_ids),
+                    BuyerDailyDemand.commodity_id.in_(popular_commodity_ids),
+                    BuyerDailyDemand.remaining_qty_kg <= Decimal("0"),
+                )
+            ).all()
+            ondc_low, ondc_high = DEMAND_RANGES[BuyerType.ONDC_SELLER_APP]
+            for row in zero_ondc_rows:
+                refill_val = Decimal(rng.randint(ondc_low, ondc_high))
+                row.target_qty_kg = max(row.target_qty_kg, refill_val)
+                row.remaining_qty_kg = row.target_qty_kg
+            if zero_ondc_rows:
+                session.commit()
 
         inserted = 0
         if rows_to_insert:

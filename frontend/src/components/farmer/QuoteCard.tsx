@@ -1,4 +1,5 @@
 import {
+  Award,
   CheckCircle2,
   Info,
   Loader2,
@@ -7,13 +8,14 @@ import {
   TrendingUp,
   Warehouse,
 } from "lucide-react";
-import { Line, LineChart, ResponsiveContainer, Tooltip } from "recharts";
+import { useI18n } from "../../i18n/I18nContext";
 import type { EnrichedBuyQuote, SellMode } from "../../types/api";
 import {
   buyerTypeBadgeClasses,
   buyerTypeLabel,
   formatInr,
   formatKg,
+  formatShortDayMonth,
   statusBadgeClasses,
 } from "../../utils/format";
 
@@ -21,6 +23,7 @@ interface QuoteCardProps {
   quote: EnrichedBuyQuote;
   sellMode: SellMode;
   canAccept: boolean;
+  isBestNet?: boolean;
   acceptingQuoteId: string | null;
   onAccept: (quoteId: string) => void;
 }
@@ -32,9 +35,9 @@ function buyerAccentBorder(type: EnrichedBuyQuote["buyer_type"]): string {
     case "ENAM":
       return "border-l-4 border-l-sky-500";
     case "ONDC_SELLER_APP":
-      return "border-l-4 border-l-teal-600";
+      return "border-l-4 border-l-emerald-600";
     case "LOCAL_VENDOR":
-      return "border-l-4 border-l-amber-500";
+      return "border-l-4 border-l-teal-600";
   }
 }
 
@@ -42,18 +45,19 @@ export function QuoteCard({
   quote,
   sellMode,
   canAccept,
+  isBestNet = false,
   acceptingQuoteId,
   onAccept,
 }: QuoteCardProps) {
+  const { t } = useI18n();
   const isDistributed = sellMode === "DISTRIBUTED";
   const isPending = quote.status === "PENDING";
   const isAccepting = acceptingQuoteId === quote.quote_id;
   const bm = quote.apmc_benchmark;
 
-  const sparkData = bm.last_7_days.map((pt) => ({
-    date: pt.trade_date.slice(5),
-    price: Number(pt.modal_price_per_kg),
-  }));
+  const reverseDays = [...bm.last_7_days].sort((a, b) =>
+    b.trade_date.localeCompare(a.trade_date)
+  );
 
   const yodPct = bm.yod_change_pct !== null ? Number(bm.yod_change_pct) : null;
   const isUp = bm.trend_direction === "UP";
@@ -61,7 +65,7 @@ export function QuoteCard({
 
   return (
     <div
-      className={`rounded-2xl border bg-white p-4 shadow-sm transition-all hover:border-emerald-300 hover:shadow-md ${buyerAccentBorder(
+      className={`rounded-2xl border bg-white p-4 shadow-sm transition-all hover:border-violet-300 hover:shadow-md ${buyerAccentBorder(
         quote.buyer_type
       )} ${
         isPending
@@ -83,8 +87,14 @@ export function QuoteCard({
             >
               {buyerTypeLabel(quote.buyer_type)}
             </span>
+            {isBestNet && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                <Award className="h-3 w-3 text-[#10B981]" />
+                {t("bestNetBadge")}
+              </span>
+            )}
             {quote.is_surplus_quote && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-[#FFFBEB] px-2.5 py-0.5 text-[11px] font-semibold text-[#D97706]">
+              <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
                 <Warehouse className="h-3 w-3" />
                 Surplus / Warehouse
               </span>
@@ -92,12 +102,12 @@ export function QuoteCard({
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1">
-              <MapPin className="h-3.5 w-3.5 text-emerald-600" />
+              <MapPin className="h-3.5 w-3.5 text-violet-600" />
               {quote.logistics_breakdown.distance_km.toFixed(1)} km away
             </span>
             <span>Offered: {formatKg(quote.offered_qty_kg)}</span>
             {quote.allow_partial_fill && (
-              <span className="font-medium text-emerald-700">Partial fill OK</span>
+              <span className="font-medium text-violet-700">Partial fill OK</span>
             )}
           </div>
         </div>
@@ -150,9 +160,9 @@ export function QuoteCard({
             </span>
           </div>
         ) : (
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span className="font-bold text-slate-900">
-              Indicative Net Realization
+              Indicative Net Realization ({formatInr(quote.net_price_per_kg)}/kg)
               {quote.net_realization_pct && (
                 <span className="ml-1.5 rounded-md bg-emerald-100 px-1.5 py-0.5 text-[11px] font-bold text-emerald-800">
                   {quote.net_realization_pct}% of gross
@@ -168,15 +178,15 @@ export function QuoteCard({
         )}
       </div>
 
-      {/* 7-Day APMC Price Benchmark + Sparkline */}
+      {/* Date-by-Date Last 7 Days APMC Prices */}
       <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-              7-Day APMC Benchmark{" "}
-              {bm.apmc_name ? `· ${bm.apmc_name}` : ""}
+              Last 7 Days APMC Prices
+              {bm.apmc_name ? ` · ${bm.apmc_name}` : ""}
             </div>
-            <div className="mt-0.5 flex items-center gap-2">
+            <div className="mt-0.5 flex flex-wrap items-center gap-2">
               <span className="text-sm font-bold text-slate-900">
                 {bm.latest_modal_price_per_kg
                   ? `${formatInr(bm.latest_modal_price_per_kg)}/kg`
@@ -209,28 +219,41 @@ export function QuoteCard({
               )}
             </div>
           </div>
-
-          {sparkData.length >= 2 && (
-            <div className="h-12 w-32 shrink-0">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={sparkData}>
-                  <Tooltip
-                    formatter={(value: number) => [`₹${value}/kg`, "Modal"]}
-                    labelFormatter={(label) => `Date ${label}`}
-                    contentStyle={{ fontSize: "11px", padding: "4px 8px" }}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="price"
-                    stroke={isDown ? "#E11D48" : "#10B981"}
-                    strokeWidth={2}
-                    dot={false}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          )}
         </div>
+
+        {reverseDays.length > 0 && (
+          <div className="mt-2.5 flex gap-1.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-7 sm:overflow-visible sm:pb-0">
+            {reverseDays.map((pt, idx) => {
+              const priceNum = Number(pt.modal_price_per_kg);
+              const priceText = Number.isNaN(priceNum)
+                ? "₹0/kg"
+                : Number.isInteger(priceNum)
+                  ? `₹${priceNum}/kg`
+                  : `₹${priceNum.toFixed(2)}/kg`;
+              return (
+                <div
+                  key={pt.trade_date}
+                  className={`flex min-w-[78px] shrink-0 flex-col items-center rounded-lg border px-2 py-1.5 text-center sm:min-w-0 ${
+                    idx === 0
+                      ? "border-violet-300 bg-violet-50/70"
+                      : "border-slate-200 bg-slate-50/80"
+                  }`}
+                >
+                  <span className="text-[10px] font-semibold text-slate-500">
+                    {formatShortDayMonth(pt.trade_date)}
+                  </span>
+                  <span
+                    className={`mt-0.5 text-xs font-bold ${
+                      idx === 0 ? "text-violet-900" : "text-slate-900"
+                    }`}
+                  >
+                    {priceText}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
 
         <p className="mt-2 flex items-start gap-1.5 text-[11px] text-slate-500">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
@@ -246,7 +269,7 @@ export function QuoteCard({
           type="button"
           disabled={isAccepting}
           onClick={() => onAccept(quote.quote_id)}
-          className="tap-target mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-60"
+          className="tap-target mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 text-sm font-bold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isAccepting ? (
             <>

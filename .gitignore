@@ -29,6 +29,7 @@ pnpm-debug.log*
 
 # Environment files
 .env
+.env.prod
 .env.local
 .env.*.local
 
@@ -38,6 +39,7 @@ redis_data/
 redpanda_data/
 volumes/
 pgdata/
+deploy/logs/
 
 # IDEs & Editors
 .vscode/

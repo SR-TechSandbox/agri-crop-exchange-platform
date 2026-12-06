@@ -2,10 +2,11 @@
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1 import api_v1_router
+from app.api.v1.metrics import increment_requests_served
 from app.core.cache import redis_cache
 from app.core.config import settings
 from app.core.events import event_bus
@@ -32,14 +33,35 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+
+@app.middleware("http")
+async def track_api_requests_middleware(request: Request, call_next):
+    """Increment requests_served counter for all /api/v1/* calls except /api/v1/metrics."""
+    response = await call_next(request)
+    path = request.url.path
+    if path.startswith("/api/v1/") and not path.startswith("/api/v1/metrics"):
+        try:
+            await increment_requests_served()
+        except Exception:
+            pass
+    return response
+
+
+_default_origins = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+_extra_origins = [
+    origin.strip()
+    for origin in settings.CORS_ORIGINS.split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=[*_default_origins, *_extra_origins],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

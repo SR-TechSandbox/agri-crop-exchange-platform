@@ -6,20 +6,23 @@ import {
   Carrot,
   ChevronDown,
   ChevronUp,
+  ClipboardList,
   Droplets,
   Flame,
   Flower2,
   History,
   Leaf,
   Loader2,
+  Lock,
   MapPin,
+  PlusCircle,
   Search,
   ShieldAlert,
   Sliders,
   Wheat,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, ApiError } from "../../api/client";
 import { useI18n } from "../../i18n/I18nContext";
 import {
@@ -35,6 +38,7 @@ import type {
   PincodeInfo,
   SellMode,
 } from "../../types/api";
+import { FarmerOrdersView } from "./FarmerOrdersView";
 import { LotTracker } from "./LotTracker";
 
 interface RecentLotItem {
@@ -58,43 +62,43 @@ const CATEGORIES: {
     id: "Vegetables",
     labelKey: "catVegetables",
     icon: Carrot,
-    iconBadgeClass: "bg-emerald-50 text-emerald-700",
+    iconBadgeClass: "bg-violet-50 text-violet-700",
   },
   {
     id: "Fruits",
     labelKey: "catFruits",
     icon: Apple,
-    iconBadgeClass: "bg-amber-50 text-amber-700",
+    iconBadgeClass: "bg-rose-50 text-rose-700",
   },
   {
     id: "Grains/Millets",
     labelKey: "catGrains",
     icon: Wheat,
-    iconBadgeClass: "bg-amber-50 text-[#D97706]",
+    iconBadgeClass: "bg-emerald-50 text-emerald-700",
   },
   {
     id: "Pulses",
     labelKey: "catPulses",
     icon: Bean,
-    iconBadgeClass: "bg-teal-50 text-teal-700",
+    iconBadgeClass: "bg-indigo-50 text-indigo-700",
   },
   {
     id: "Spices",
     labelKey: "catSpices",
     icon: Flame,
-    iconBadgeClass: "bg-amber-50 text-amber-700",
+    iconBadgeClass: "bg-teal-50 text-teal-700",
   },
   {
     id: "Oilseeds",
     labelKey: "catOilseeds",
     icon: Droplets,
-    iconBadgeClass: "bg-emerald-50 text-emerald-700",
+    iconBadgeClass: "bg-violet-50 text-violet-700",
   },
   {
     id: "Plantation/Flowers",
     labelKey: "catPlantation",
     icon: Flower2,
-    iconBadgeClass: "bg-teal-50 text-teal-700",
+    iconBadgeClass: "bg-purple-50 text-purple-700",
   },
   {
     id: "Other",
@@ -143,6 +147,9 @@ export function FarmerFlow() {
     }
   });
 
+  const [farmerView, setFarmerView] = useState<"publish" | "orders">("publish");
+  const [openLotsCount, setOpenLotsCount] = useState<number>(0);
+
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [recentLots, setRecentLots] = useState<RecentLotItem[]>(loadRecentLots);
   const [trackInput, setTrackInput] = useState("");
@@ -163,7 +170,8 @@ export function FarmerFlow() {
   const [pincodeMatches, setPincodeMatches] = useState<PincodeInfo[]>([]);
   const [showPinDropdown, setShowPinDropdown] = useState(false);
 
-  const [sellModeOverride, setSellModeOverride] = useState<SellMode | null>(null);
+  const [sellThresholdKg, setSellThresholdKg] = useState<number>(1000);
+  const [allowSplit, setAllowSplit] = useState<boolean>(true);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [maxRadiusKm, setMaxRadiusKm] = useState("");
   const [maxBuyers, setMaxBuyers] = useState("");
@@ -171,6 +179,23 @@ export function FarmerFlow() {
 
   const [publishing, setPublishing] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
+
+  const refreshOpenLotsCount = useCallback(async () => {
+    try {
+      const openLots = await api.listSellEvents("OPEN");
+      setOpenLotsCount(openLots.length);
+    } catch {
+      // Ignore transient poll errors
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshOpenLotsCount();
+    const timer = setInterval(() => {
+      void refreshOpenLotsCount();
+    }, 10000);
+    return () => clearInterval(timer);
+  }, [refreshOpenLotsCount]);
 
   useEffect(() => {
     let active = true;
@@ -183,6 +208,19 @@ export function FarmerFlow() {
       .finally(() => {
         if (active) setCommoditiesLoading(false);
       });
+    api
+      .getSystemConfig()
+      .then((res) => {
+        if (!active) return;
+        const found = res.items.find(
+          (item) => item.config_key === "single_sell_threshold_kg"
+        );
+        const parsed = found ? Number(found.config_value) : NaN;
+        if (!Number.isNaN(parsed) && parsed > 0) {
+          setSellThresholdKg(parsed);
+        }
+      })
+      .catch(() => {});
     return () => {
       active = false;
     };
@@ -228,8 +266,9 @@ export function FarmerFlow() {
   }, [commodities, selectedCategory, cropSearch]);
 
   const parsedQty = Number(quantityKg) || 0;
-  const autoSellMode: SellMode = parsedQty > 1000 ? "SINGLE" : "DISTRIBUTED";
-  const effectiveSellMode = sellModeOverride ?? autoSellMode;
+  const autoSellMode: SellMode =
+    parsedQty > sellThresholdKg ? "SINGLE" : "DISTRIBUTED";
+  const effectiveSellMode = autoSellMode;
 
   const handleDismissDisclosure = () => {
     setDisclosureVisible(false);
@@ -242,7 +281,7 @@ export function FarmerFlow() {
 
   const handleTrackSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleaned = trackInput.trim().toUpperCase();
+    const cleaned = trackInput.trim();
     if (!cleaned) return;
     setActiveEventId(cleaned);
     setStep(3);
@@ -260,6 +299,7 @@ export function FarmerFlow() {
         quantity_kg: parsedQty,
         pincode: pincode.trim(),
         sell_mode: effectiveSellMode,
+        allow_split: effectiveSellMode === "SINGLE" ? false : allowSplit,
         ...(maxRadiusKm.trim() ? { max_radius_km: Number(maxRadiusKm) } : {}),
         ...(maxBuyers.trim() ? { max_buyers: Number(maxBuyers) } : {}),
         ...(notes.trim() ? { notes: notes.trim() } : {}),
@@ -275,6 +315,7 @@ export function FarmerFlow() {
       setRecentLots(updated);
       setActiveEventId(res.event.event_id);
       setStep(3);
+      void refreshOpenLotsCount();
     } catch (err) {
       setPublishError(
         err instanceof ApiError ? err.message : "Failed to publish sell event"
@@ -284,8 +325,61 @@ export function FarmerFlow() {
     }
   };
 
+  const savedEventIds = useMemo(
+    () => recentLots.map((lot) => lot.event_id),
+    [recentLots]
+  );
+
   return (
     <div className="space-y-4">
+      {/* Top-Level Farmer Sub-Navigation: Publish New Lot vs. My Orders & Quotes */}
+      <div
+        role="tablist"
+        aria-label="Farmer workspace sections"
+        className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1.5"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={farmerView === "publish"}
+          onClick={() => setFarmerView("publish")}
+          className={`tap-target flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs transition-all sm:text-sm ${
+            farmerView === "publish"
+              ? "border-violet-800 bg-violet-700 font-semibold text-white shadow-md ring-2 ring-violet-300/60"
+              : "border-violet-300 bg-violet-100/80 font-medium text-violet-900 hover:bg-violet-200/80"
+          }`}
+        >
+          <PlusCircle className="h-4 w-4 shrink-0" />
+          <span className="truncate">{t("tabPublishLot")}</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={farmerView === "orders"}
+          onClick={() => setFarmerView("orders")}
+          className={`tap-target flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs transition-all sm:text-sm ${
+            farmerView === "orders"
+              ? "border-violet-800 bg-violet-700 font-semibold text-white shadow-md ring-2 ring-violet-300/60"
+              : "border-violet-300 bg-violet-100/80 font-medium text-violet-900 hover:bg-violet-200/80"
+          }`}
+        >
+          <ClipboardList className="h-4 w-4 shrink-0" />
+          <span className="truncate">{t("tabMyOrdersQuotes")}</span>
+          {openLotsCount > 0 && (
+            <span
+              className={`rounded-full px-2 py-0.5 text-[10px] font-bold leading-none ${
+                farmerView === "orders"
+                  ? "bg-white/20 text-white"
+                  : "bg-violet-200 text-violet-900"
+              }`}
+            >
+              {openLotsCount}
+            </span>
+          )}
+        </button>
+      </div>
+
       {/* Dismissible Simulator & Zero-PII Disclosure Strip */}
       {disclosureVisible && (
         <div className="flex items-start justify-between gap-3 rounded-2xl border border-amber-200 bg-[#FFFBEB] px-4 py-3 text-xs text-amber-950 shadow-sm">
@@ -306,8 +400,21 @@ export function FarmerFlow() {
         </div>
       )}
 
+      {farmerView === "orders" ? (
+        <FarmerOrdersView
+          savedEventIds={savedEventIds}
+          onOpenLotTracker={(eventId) => {
+            setActiveEventId(eventId);
+            setStep(3);
+            setFarmerView("publish");
+          }}
+          onOpenLotsCountChange={setOpenLotsCount}
+        />
+      ) : (
+        <>
+
       {/* Quick Track by Event ID + Recent Lots */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all hover:border-emerald-300 hover:shadow-md">
+      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all hover:border-violet-300 hover:shadow-md">
         <form
           onSubmit={handleTrackSubmit}
           className="flex flex-col gap-2 sm:flex-row sm:items-center"
@@ -319,12 +426,12 @@ export function FarmerFlow() {
               value={trackInput}
               onChange={(e) => setTrackInput(e.target.value)}
               placeholder={t("trackPlaceholder")}
-              className="tap-target w-full rounded-xl border border-slate-300 pl-9 pr-3 text-sm uppercase placeholder:normal-case focus:border-emerald-600 focus:outline-none"
+              className="tap-target w-full rounded-xl border border-slate-300 pl-9 pr-3 text-sm focus:border-violet-600 focus:outline-none"
             />
           </div>
           <button
             type="submit"
-            className="tap-target rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white hover:bg-emerald-700"
+            className="tap-target cursor-pointer rounded-xl border border-violet-600 bg-violet-600 px-4 text-xs font-bold text-white shadow-sm transition hover:bg-violet-700"
           >
             {t("trackBtn")}
           </button>
@@ -344,10 +451,10 @@ export function FarmerFlow() {
                   setActiveEventId(lot.event_id);
                   setStep(3);
                 }}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
                   activeEventId === lot.event_id && step === 3
-                    ? "border-emerald-600 bg-emerald-600 text-white"
-                    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50"
+                    ? "border-violet-600 bg-violet-600 text-white"
+                    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700"
                 }`}
               >
                 <span className="font-mono">{lot.event_id}</span> ·{" "}
@@ -359,7 +466,7 @@ export function FarmerFlow() {
       </div>
 
       {/* Stepper Header */}
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1.5">
         {[
           { num: 1, title: t("step1Title") },
           { num: 2, title: t("step2Title") },
@@ -376,12 +483,12 @@ export function FarmerFlow() {
               type="button"
               disabled={!clickable}
               onClick={() => clickable && setStep(num as 1 | 2 | 3)}
-              className={`tap-target rounded-xl border px-2 text-xs font-bold transition ${
+              className={`tap-target rounded-lg border px-2 text-xs transition-all ${
                 active
-                  ? "border-emerald-600 bg-emerald-600 text-white shadow-sm"
+                  ? "cursor-pointer border-violet-800 bg-violet-700 font-semibold text-white shadow-md ring-2 ring-violet-300/60"
                   : clickable
-                    ? "border-slate-200 bg-white text-slate-700 hover:border-emerald-300 hover:bg-slate-50"
-                    : "border-slate-200/60 bg-slate-100 text-slate-400"
+                    ? "cursor-pointer border-violet-300 bg-violet-100/80 font-medium text-violet-900 hover:bg-violet-200/80"
+                    : "cursor-not-allowed border-slate-200/60 bg-slate-50/80 font-medium text-slate-400"
               }`}
             >
               {title}
@@ -413,16 +520,16 @@ export function FarmerFlow() {
                   onClick={() =>
                     setSelectedCategory((prev) => (prev === id ? null : id))
                   }
-                  className={`flex min-h-[70px] items-center gap-2.5 rounded-2xl border p-3 text-left transition-all hover:border-emerald-300 hover:shadow-md ${
+                  className={`flex min-h-[70px] cursor-pointer items-center gap-2.5 rounded-2xl border p-3 text-left transition-all hover:border-violet-300 hover:shadow-md ${
                     selected
-                      ? "border-emerald-600 bg-emerald-50/50 ring-2 ring-emerald-600"
+                      ? "border-violet-600 bg-violet-50/70 ring-2 ring-violet-600"
                       : "border-slate-200 bg-white shadow-sm"
                   }`}
                 >
                   <div
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                       selected
-                        ? "bg-emerald-600 text-white"
+                        ? "bg-violet-600 text-white"
                         : iconBadgeClass
                     }`}
                   >
@@ -448,13 +555,13 @@ export function FarmerFlow() {
               value={cropSearch}
               onChange={(e) => setCropSearch(e.target.value)}
               placeholder={t("cropSearchPlaceholder")}
-              className="tap-target w-full rounded-xl border border-slate-300 pl-9 pr-3 text-sm focus:border-emerald-600 focus:outline-none"
+              className="tap-target w-full rounded-xl border border-slate-300 pl-9 pr-3 text-sm focus:border-violet-600 focus:outline-none"
             />
           </div>
 
           {commoditiesLoading ? (
             <div className="flex items-center justify-center py-8 text-sm text-slate-500">
-              <Loader2 className="mr-2 h-4 w-4 animate-spin text-emerald-600" />{" "}
+              <Loader2 className="mr-2 h-4 w-4 animate-spin text-violet-600" />{" "}
               {t("loadingCrops")}
             </div>
           ) : (
@@ -470,10 +577,10 @@ export function FarmerFlow() {
                       setSelectedCrop(crop);
                       setStep(2);
                     }}
-                    className={`tap-target flex flex-col items-start justify-center rounded-xl border px-3 py-2 text-left transition hover:border-emerald-300 hover:shadow-sm ${
+                    className={`tap-target flex cursor-pointer flex-col items-start justify-center rounded-xl border px-3 py-2 text-left transition hover:border-violet-300 hover:shadow-sm ${
                       isSelected
-                        ? "border-emerald-600 bg-emerald-50/50 ring-2 ring-emerald-600"
-                        : "border-slate-200 bg-white hover:bg-emerald-50/30"
+                        ? "border-violet-600 bg-violet-50/70 ring-2 ring-violet-600"
+                        : "border-slate-200 bg-white hover:bg-violet-50/40"
                     }`}
                   >
                     <span className="text-sm font-bold text-slate-900">
@@ -499,7 +606,7 @@ export function FarmerFlow() {
         >
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <span className="text-[11px] font-semibold uppercase text-emerald-700">
+              <span className="text-[11px] font-semibold uppercase text-violet-700">
                 {t("priceFreeTag")}
               </span>
               <h2 className="text-lg font-extrabold text-slate-900">
@@ -513,7 +620,7 @@ export function FarmerFlow() {
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="tap-target inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="tap-target inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700"
             >
               <ArrowLeft className="h-3.5 w-3.5" /> {t("changeBtn")}
             </button>
@@ -535,7 +642,7 @@ export function FarmerFlow() {
               required
               value={quantityKg}
               onChange={(e) => setQuantityKg(e.target.value)}
-              className="tap-target mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 text-base font-bold text-slate-900 focus:border-emerald-600 focus:outline-none"
+              className="tap-target mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 text-base font-bold text-slate-900 focus:border-violet-600 focus:outline-none"
             />
             <div className="mt-2 flex flex-wrap gap-2">
               {QTY_PRESETS.map((preset) => (
@@ -543,10 +650,10 @@ export function FarmerFlow() {
                   key={preset}
                   type="button"
                   onClick={() => setQuantityKg(String(preset))}
-                  className={`tap-target rounded-xl border px-3.5 text-xs font-bold transition ${
+                  className={`tap-target cursor-pointer rounded-xl border px-3.5 text-xs font-bold transition ${
                     Number(quantityKg) === preset
-                      ? "border-emerald-600 bg-emerald-600 text-white"
-                      : "border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50"
+                      ? "border-violet-600 bg-violet-600 text-white"
+                      : "border-slate-200 bg-slate-50 text-slate-700 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700"
                   }`}
                 >
                   {preset.toLocaleString("en-IN")} kg
@@ -572,16 +679,16 @@ export function FarmerFlow() {
                   key={g}
                   type="button"
                   onClick={() => setGrade(g)}
-                  className={`tap-target flex flex-col items-center justify-center rounded-xl border p-2.5 transition ${
+                  className={`tap-target flex cursor-pointer flex-col items-center justify-center rounded-xl border p-2.5 transition ${
                     grade === g
-                      ? "border-emerald-600 bg-emerald-600 text-white"
-                      : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
+                      ? "border-violet-600 bg-violet-600 text-white shadow-sm"
+                      : "border-slate-200 bg-white text-slate-800 hover:border-violet-300 hover:bg-violet-50/60"
                   }`}
                 >
                   <span className="text-sm font-bold">{title}</span>
                   <span
                     className={`text-[11px] ${
-                      grade === g ? "text-emerald-100" : "text-slate-500"
+                      grade === g ? "text-violet-100" : "text-slate-500"
                     }`}
                   >
                     {desc}
@@ -600,7 +707,7 @@ export function FarmerFlow() {
               {t("pickupPincodeLabel")}
             </label>
             <div className="relative mt-1.5">
-              <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-600" />
+              <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-violet-600" />
               <input
                 id="pincode-input"
                 type="text"
@@ -615,9 +722,12 @@ export function FarmerFlow() {
                   setShowPinDropdown(true);
                 }}
                 placeholder={t("pincodePlaceholder")}
-                className="tap-target w-full rounded-xl border border-slate-300 pl-9 pr-3 text-sm font-semibold focus:border-emerald-600 focus:outline-none"
+                className="tap-target w-full rounded-xl border border-slate-300 pl-9 pr-3 text-sm font-semibold focus:border-violet-600 focus:outline-none"
               />
             </div>
+            <p className="mt-1 text-[11px] font-medium text-slate-500">
+              {t("pincodeHelper")}
+            </p>
 
             {showPinDropdown && pincodeMatches.length > 0 && (
               <div className="absolute z-20 mt-1 max-h-52 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg">
@@ -630,10 +740,10 @@ export function FarmerFlow() {
                       setPincodeQuery(pm.pincode);
                       setShowPinDropdown(false);
                     }}
-                    className="tap-target flex w-full items-center justify-between border-b border-slate-100 px-3 py-2 text-left text-xs last:border-b-0 hover:bg-emerald-50"
+                    className="tap-target flex w-full cursor-pointer items-center justify-between border-b border-slate-100 px-3 py-2 text-left text-xs last:border-b-0 hover:bg-violet-50"
                   >
                     <span>
-                      <strong className="font-mono text-emerald-700">
+                      <strong className="font-mono text-violet-700">
                         {pm.pincode}
                       </strong>{" "}
                       · {pm.office_name}
@@ -654,10 +764,10 @@ export function FarmerFlow() {
                     setPincodeQuery(preset.pincode);
                     setShowPinDropdown(false);
                   }}
-                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold ${
+                  className={`cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
                     pincode === preset.pincode
-                      ? "border-emerald-600 bg-emerald-50 text-emerald-800"
-                      : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                      ? "border-violet-600 bg-violet-50 text-violet-800"
+                      : "border-slate-200 bg-slate-50 text-slate-600 hover:border-violet-300 hover:bg-violet-50/50"
                   }`}
                 >
                   {preset.label}
@@ -666,59 +776,94 @@ export function FarmerFlow() {
             </div>
           </div>
 
-          {/* Sell Mode Toggle */}
+          {/* Sell Mode (Locked by Quantity vs Threshold) */}
           <div>
             <div className="flex items-center justify-between">
               <span className="text-sm font-bold text-slate-800">
                 {t("sellRoutingMode")}
               </span>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[11px] font-semibold text-violet-700">
                 {t("autoSelected")}: {autoSellMode}
               </span>
             </div>
             <div className="mt-1.5 grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => setSellModeOverride("DISTRIBUTED")}
+                disabled={effectiveSellMode !== "DISTRIBUTED"}
                 className={`tap-target flex flex-col items-start justify-center rounded-xl border p-3 text-left transition ${
                   effectiveSellMode === "DISTRIBUTED"
-                    ? "border-emerald-600 bg-emerald-600 text-white"
-                    : "border-slate-200 bg-white text-slate-800"
+                    ? "border-violet-800 bg-violet-700 text-white shadow-md ring-2 ring-violet-300/60"
+                    : "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 opacity-85"
                 }`}
               >
-                <span className="text-xs font-bold">{t("modeDistributed")}</span>
+                <span className="flex items-center gap-1.5 text-xs font-bold">
+                  {effectiveSellMode !== "DISTRIBUTED" && (
+                    <Lock className="h-3.5 w-3.5 shrink-0" />
+                  )}
+                  {t("modeDistributed")}
+                </span>
                 <span
                   className={`text-[11px] ${
                     effectiveSellMode === "DISTRIBUTED"
-                      ? "text-emerald-100"
-                      : "text-slate-500"
+                      ? "text-violet-100"
+                      : "text-slate-400"
                   }`}
                 >
-                  {t("modeDistributedSub")}
+                  {effectiveSellMode === "DISTRIBUTED"
+                    ? t("modeDistributedSub")
+                    : `Available for lots ≤ ${sellThresholdKg.toLocaleString("en-IN")} kg`}
                 </span>
               </button>
 
               <button
                 type="button"
-                onClick={() => setSellModeOverride("SINGLE")}
+                disabled={effectiveSellMode !== "SINGLE"}
                 className={`tap-target flex flex-col items-start justify-center rounded-xl border p-3 text-left transition ${
                   effectiveSellMode === "SINGLE"
-                    ? "border-emerald-600 bg-emerald-600 text-white"
-                    : "border-slate-200 bg-white text-slate-800"
+                    ? "border-violet-800 bg-violet-700 text-white shadow-md ring-2 ring-violet-300/60"
+                    : "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 opacity-85"
                 }`}
               >
-                <span className="text-xs font-bold">{t("modeSingle")}</span>
+                <span className="flex items-center gap-1.5 text-xs font-bold">
+                  {effectiveSellMode !== "SINGLE" && (
+                    <Lock className="h-3.5 w-3.5 shrink-0" />
+                  )}
+                  {t("modeSingle")}
+                </span>
                 <span
                   className={`text-[11px] ${
                     effectiveSellMode === "SINGLE"
-                      ? "text-emerald-100"
-                      : "text-slate-500"
+                      ? "text-violet-100"
+                      : "text-slate-400"
                   }`}
                 >
-                  {t("modeSingleSub")}
+                  {effectiveSellMode === "SINGLE"
+                    ? t("modeSingleSub")
+                    : `Available for lots > ${sellThresholdKg.toLocaleString("en-IN")} kg`}
                 </span>
               </button>
             </div>
+
+            {effectiveSellMode === "DISTRIBUTED" && (
+              <div className="mt-2.5 rounded-xl border border-violet-200 bg-violet-50/70 p-3">
+                <label className="flex cursor-pointer items-center justify-between gap-3">
+                  <div>
+                    <div className="text-xs font-bold text-slate-900">
+                      {t("allowSplitLabel")}
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-slate-600">
+                      {t("allowSplitHelper")}
+                    </p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={allowSplit}
+                    onChange={(e) => setAllowSplit(e.target.checked)}
+                    className="h-5 w-5 shrink-0 cursor-pointer rounded accent-violet-700"
+                  />
+                </label>
+              </div>
+            )}
           </div>
 
           {/* Collapsible Advanced Reach */}
@@ -729,7 +874,7 @@ export function FarmerFlow() {
               className="tap-target flex w-full items-center justify-between px-3.5 text-xs font-bold text-slate-700"
             >
               <span className="inline-flex items-center gap-1.5">
-                <Sliders className="h-4 w-4 text-emerald-600" />
+                <Sliders className="h-4 w-4 text-violet-600" />
                 {t("advancedReach")}
               </span>
               {showAdvanced ? (
@@ -784,7 +929,7 @@ export function FarmerFlow() {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={t("lotNotesPlaceholder")}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 p-3 text-sm focus:border-emerald-600 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-slate-300 p-3 text-sm focus:border-violet-600 focus:outline-none"
             />
             <p className="mt-1 text-[11px] font-medium text-[#D97706]">
               {t("zeroPiiHelper")}
@@ -801,7 +946,7 @@ export function FarmerFlow() {
           <button
             type="submit"
             disabled={publishing}
-            className="tap-target flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 text-base font-bold text-white shadow-md hover:bg-emerald-700 disabled:opacity-60"
+            className="tap-target flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-violet-600 px-4 text-base font-bold text-white shadow-md transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {publishing ? (
               <>
@@ -827,6 +972,8 @@ export function FarmerFlow() {
             setPublishError(null);
           }}
         />
+      )}
+        </>
       )}
     </div>
   );

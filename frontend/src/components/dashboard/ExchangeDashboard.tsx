@@ -40,8 +40,8 @@ import {
 const BUYER_COLORS: Record<BuyerType, string> = {
   APMC: "#4F46E5", // Indigo
   ENAM: "#0EA5E9", // Sky
-  ONDC_SELLER_APP: "#0D9488", // Teal
-  LOCAL_VENDOR: "#D97706", // Amber
+  ONDC_SELLER_APP: "#10B981", // Emerald
+  LOCAL_VENDOR: "#0D9488", // Teal
 };
 
 export function ExchangeDashboard() {
@@ -105,7 +105,7 @@ export function ExchangeDashboard() {
         <button
           type="button"
           onClick={() => void loadAnalytics(false)}
-          className="tap-target inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
+          className="tap-target inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-violet-600 bg-violet-600 px-4 text-xs font-bold text-white shadow-sm transition hover:bg-violet-700"
         >
           <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           {t("refresh")}
@@ -120,7 +120,7 @@ export function ExchangeDashboard() {
 
       {loading && !summary ? (
         <div className="flex items-center justify-center rounded-2xl border border-slate-200 bg-white py-16 text-slate-500">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin text-emerald-600" />
+          <Loader2 className="mr-2 h-5 w-5 animate-spin text-violet-600" />
           Loading exchange analytics...
         </div>
       ) : (
@@ -128,9 +128,9 @@ export function ExchangeDashboard() {
           <>
             {/* KPI Strip */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all hover:border-emerald-300 hover:shadow-md">
+              <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all hover:border-violet-300 hover:shadow-md">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-                  <PackageCheck className="h-3.5 w-3.5 text-emerald-600" />
+                  <PackageCheck className="h-3.5 w-3.5 text-violet-600" />
                   {t("ordersHandled")}
                 </div>
                 <div className="mt-1 text-2xl font-extrabold text-slate-900">
@@ -138,19 +138,19 @@ export function ExchangeDashboard() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all hover:border-emerald-300 hover:shadow-md">
+              <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all hover:border-violet-300 hover:shadow-md">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-                  <IndianRupee className="h-3.5 w-3.5 text-emerald-600" />
+                  <IndianRupee className="h-3.5 w-3.5 text-violet-600" />
                   {t("totalTradeValue")}
                 </div>
-                <div className="mt-1 text-2xl font-extrabold text-emerald-700">
+                <div className="mt-1 text-2xl font-extrabold text-violet-700">
                   {formatInrLakhs(summary.total_trade_value_inr)}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all hover:border-emerald-300 hover:shadow-md">
+              <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all hover:border-violet-300 hover:shadow-md">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-                  <Scale className="h-3.5 w-3.5 text-emerald-600" />
+                  <Scale className="h-3.5 w-3.5 text-violet-600" />
                   {t("volumeTonnes")}
                 </div>
                 <div className="mt-1 text-2xl font-extrabold text-slate-900">
@@ -158,19 +158,19 @@ export function ExchangeDashboard() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all hover:border-emerald-300 hover:shadow-md">
+              <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all hover:border-violet-300 hover:shadow-md">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
                   <Activity className="h-3.5 w-3.5 text-[#10B981]" />
                   {t("activeOpenLots")}
                 </div>
-                <div className="mt-1 text-2xl font-extrabold text-emerald-600">
+                <div className="mt-1 text-2xl font-extrabold text-[#10B981]">
                   {summary.active_open_lots}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all hover:border-emerald-300 hover:shadow-md">
+              <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all hover:border-violet-300 hover:shadow-md">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-                  <Clock className="h-3.5 w-3.5 text-[#D97706]" />
+                  <Clock className="h-3.5 w-3.5 text-indigo-600" />
                   {t("avgTimeToFill")}
                 </div>
                 <div className="mt-1 text-2xl font-extrabold text-slate-900">
@@ -178,9 +178,9 @@ export function ExchangeDashboard() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all hover:border-emerald-300 hover:shadow-md">
+              <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all hover:border-violet-300 hover:shadow-md">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-                  <BarChart3 className="h-3.5 w-3.5 text-emerald-600" />
+                  <BarChart3 className="h-3.5 w-3.5 text-violet-600" />
                   {t("singleDistSplit")}
                 </div>
                 <div className="mt-1 text-sm font-extrabold text-slate-900">
@@ -195,7 +195,7 @@ export function ExchangeDashboard() {
             {/* Charts Grid */}
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               {/* Trade Value by Crop Category */}
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:border-emerald-300 hover:shadow-md">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:border-violet-300 hover:shadow-md">
                 <h3 className="text-sm font-bold text-slate-900">
                   {t("chartByCategory")}
                 </h3>
@@ -227,7 +227,7 @@ export function ExchangeDashboard() {
                       />
                       <Bar
                         dataKey="valueInr"
-                        fill="#059669"
+                        fill="#7C3AED"
                         radius={[0, 6, 6, 0]}
                       />
                     </BarChart>
@@ -236,7 +236,7 @@ export function ExchangeDashboard() {
               </div>
 
               {/* Share of Trade by Participant Group */}
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:border-emerald-300 hover:shadow-md">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:border-violet-300 hover:shadow-md">
                 <h3 className="text-sm font-bold text-slate-900">
                   {t("chartByBuyerGroup")}
                 </h3>
@@ -309,7 +309,7 @@ export function ExchangeDashboard() {
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="font-bold text-emerald-700">
+                          <div className="font-bold text-violet-700">
                             {grp.share_pct}%
                           </div>
                           <div className="text-[11px] text-slate-500">

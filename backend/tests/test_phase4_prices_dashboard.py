@@ -418,6 +418,9 @@ def test_config_update_updates_logistics_math() -> None:
 
         app.dependency_overrides[get_async_db] = _override_get_async_db
         rate_modified = False
+        orig_admin_key = settings.ADMIN_API_KEY
+        test_admin_key = "test-admin-secret-key"
+        admin_headers = {"X-Admin-Key": test_admin_key}
         try:
             async with session_maker() as db:
                 commodity_id = (
@@ -443,10 +446,34 @@ def test_config_update_updates_logistics_math() -> None:
                 keys = {item["config_key"] for item in cfg_list.json()["items"]}
                 assert "logistics_rate_per_km_per_tonne" in keys
 
-                # Out-of-bounds value must be rejected with 422
+                # Must return 403 when ADMIN_API_KEY is unset or header is missing/wrong
+                settings.ADMIN_API_KEY = ""
+                unset_patch = await client.patch(
+                    "/api/v1/config/logistics_rate_per_km_per_tonne",
+                    json={"config_value": 24},
+                    headers=admin_headers,
+                )
+                assert unset_patch.status_code == 403
+
+                settings.ADMIN_API_KEY = test_admin_key
+                no_header_patch = await client.patch(
+                    "/api/v1/config/logistics_rate_per_km_per_tonne",
+                    json={"config_value": 24},
+                )
+                assert no_header_patch.status_code == 403
+
+                bad_header_patch = await client.patch(
+                    "/api/v1/config/logistics_rate_per_km_per_tonne",
+                    json={"config_value": 24},
+                    headers={"X-Admin-Key": "wrong-key"},
+                )
+                assert bad_header_patch.status_code == 403
+
+                # Out-of-bounds value must be rejected with 422 when authorized
                 bad_patch = await client.patch(
                     "/api/v1/config/logistics_rate_per_km_per_tonne",
                     json={"config_value": -5},
+                    headers=admin_headers,
                 )
                 assert bad_patch.status_code == 422
 
@@ -484,6 +511,7 @@ def test_config_update_updates_logistics_math() -> None:
                 patch_resp = await client.patch(
                     "/api/v1/config/logistics_rate_per_km_per_tonne",
                     json={"config_value": 24},
+                    headers=admin_headers,
                 )
                 assert patch_resp.status_code == 200
                 assert patch_resp.json()["config_value"] == "24"
@@ -503,7 +531,9 @@ def test_config_update_updates_logistics_math() -> None:
                     await client.patch(
                         "/api/v1/config/logistics_rate_per_km_per_tonne",
                         json={"config_value": 12},
+                        headers=admin_headers,
                     )
+            settings.ADMIN_API_KEY = orig_admin_key
             await event_bus.stop()
             await redis_cache.close()
             app.dependency_overrides.clear()

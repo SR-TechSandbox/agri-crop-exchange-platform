@@ -7,6 +7,7 @@ from app.api.v1 import (
     commodities,
     config,
     dashboard,
+    metrics,
     orders,
     pincodes,
     quotes,
@@ -22,3 +23,4 @@ api_v1_router.include_router(quotes.router)
 api_v1_router.include_router(orders.router)
 api_v1_router.include_router(dashboard.router)
 api_v1_router.include_router(config.router)
+api_v1_router.include_router(metrics.router)

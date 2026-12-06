@@ -26,6 +26,36 @@ export function formatKg(value: number | string): string {
   return `${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(num)} kg`;
 }
 
+const SHORT_MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+export function formatShortDayMonth(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate);
+  if (match) {
+    const monthIdx = Number(match[2]) - 1;
+    const day = Number(match[3]);
+    const monthName = SHORT_MONTHS[monthIdx];
+    if (monthName && day >= 1 && day <= 31) {
+      return `${day}-${monthName}`;
+    }
+  }
+  const parsed = new Date(isoDate);
+  if (Number.isNaN(parsed.getTime())) return isoDate;
+  return `${parsed.getDate()}-${SHORT_MONTHS[parsed.getMonth()]}`;
+}
+
 export function formatCountdown(targetIso: string, nowMs: number): string {
   const diffSec = Math.floor((new Date(targetIso).getTime() - nowMs) / 1000);
   if (diffSec <= 0) return "00:00";
@@ -54,9 +84,9 @@ export function buyerTypeBadgeClasses(type: BuyerType): string {
     case "ENAM":
       return "border-sky-200 bg-sky-50 text-sky-700";
     case "ONDC_SELLER_APP":
-      return "border-teal-200 bg-teal-50 text-teal-700";
+      return "border-emerald-200 bg-emerald-50 text-emerald-800";
     case "LOCAL_VENDOR":
-      return "border-amber-200 bg-amber-50 text-amber-800";
+      return "border-teal-200 bg-teal-50 text-teal-800";
   }
 }
 
@@ -73,6 +103,8 @@ export function statusBadgeClasses(status: SellEventStatus | string): string {
       return "bg-emerald-100 text-emerald-800 border-emerald-300";
     case "PARTIALLY_FILLED_EXPIRED":
       return "bg-sky-50 text-sky-700 border-sky-200";
+    case "MIXED":
+      return "bg-violet-100 text-violet-800 border-violet-300";
     case "EXPIRED":
     case "CANCELLED":
     case "REJECTED_EXPIRED":

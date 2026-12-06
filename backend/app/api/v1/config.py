@@ -4,11 +4,13 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from decimal import Decimal
+import secrets
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.database import get_async_db
 from app.models import SystemConfig
 from app.schemas.config import (
@@ -50,7 +52,23 @@ async def list_system_config(
     )
 
 
-@router.patch("/{config_key}", response_model=SystemConfigItemOut)
+def require_admin_key(
+    x_admin_key: str | None = Header(default=None, alias="X-Admin-Key"),
+) -> None:
+    """Reject config mutations unless X-Admin-Key matches configured ADMIN_API_KEY."""
+    expected = (settings.ADMIN_API_KEY or "").strip()
+    if not expected or not x_admin_key or not secrets.compare_digest(x_admin_key, expected):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Configuration is read-only; valid X-Admin-Key header required.",
+        )
+
+
+@router.patch(
+    "/{config_key}",
+    response_model=SystemConfigItemOut,
+    dependencies=[Depends(require_admin_key)],
+)
 async def update_system_config(
     config_key: str,
     payload: SystemConfigUpdateRequest,

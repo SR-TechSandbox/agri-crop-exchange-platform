@@ -2,17 +2,15 @@ import {
   AlertTriangle,
   ArrowRight,
   Clock,
-  Edit3,
   Loader2,
   MapPin,
+  PackageCheck,
   PackageOpen,
   RefreshCw,
-  RotateCcw,
   Send,
   Sprout,
   Store,
   Warehouse,
-  X,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "../../api/client";
@@ -25,9 +23,7 @@ import type {
   Buyer,
   BuyerDemandItem,
   BuyerType,
-  CropGrade,
   MatchedOpenEvent,
-  Order,
 } from "../../types/api";
 import {
   buyerTypeBadgeClasses,
@@ -35,8 +31,10 @@ import {
   formatCountdown,
   formatInr,
   formatKg,
-  statusBadgeClasses,
 } from "../../utils/format";
+import { BuyerOrdersTable } from "./BuyerOrdersTable";
+
+type BuyerWorkspaceTab = "orders" | "lots";
 
 interface BuyerSimulatorViewProps {
   onSwitchToFarmer?: () => void;
@@ -51,12 +49,15 @@ export function BuyerSimulatorView({ onSwitchToFarmer }: BuyerSimulatorViewProps
   const [selectedBuyerId, setSelectedBuyerId] = useState<number | null>(null);
   const [buyersLoading, setBuyersLoading] = useState(true);
 
+  const [workspaceTab, setWorkspaceTab] = useState<BuyerWorkspaceTab>("orders");
+  const [orderCount, setOrderCount] = useState(0);
+  const [ordersRefreshSignal, setOrdersRefreshSignal] = useState(0);
+
   const [demands, setDemands] = useState<BuyerDemandItem[]>([]);
   const [demandsLoading, setDemandsLoading] = useState(false);
   const [seedingDemand, setSeedingDemand] = useState(false);
 
   const [matchedEvents, setMatchedEvents] = useState<MatchedOpenEvent[]>([]);
-  const [buyerOrders, setBuyerOrders] = useState<Order[]>([]);
   const [loadingEvents, setLoadingEvents] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -70,14 +71,6 @@ export function BuyerSimulatorView({ onSwitchToFarmer }: BuyerSimulatorViewProps
   const [quoteFeedback, setQuoteFeedback] = useState<string | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [staleChildEventId, setStaleChildEventId] = useState<string | null>(null);
-
-  // Buyer renegotiate modal
-  const [renegOrder, setRenegOrder] = useState<Order | null>(null);
-  const [renegTotal, setRenegTotal] = useState("");
-  const [renegGrade, setRenegGrade] = useState<CropGrade | "">("");
-  const [renegNotes, setRenegNotes] = useState("");
-  const [renegError, setRenegError] = useState<string | null>(null);
-  const [renegBusy, setRenegBusy] = useState(false);
 
   const isLocalVendorFilter = buyerTypeFilter === "LOCAL_VENDOR";
 
@@ -121,25 +114,26 @@ export function BuyerSimulatorView({ onSwitchToFarmer }: BuyerSimulatorViewProps
   const loadBuyerWorkspace = useCallback(async () => {
     if (!selectedBuyerId) {
       setMatchedEvents([]);
-      setBuyerOrders([]);
       setDemands([]);
+      setOrderCount(0);
       return;
     }
     setLoadingEvents(true);
     setDemandsLoading(true);
     try {
-      const [events, orders, buyerDemands] = await Promise.all([
+      const [events, buyerDemands] = await Promise.all([
         api.getBuyerMatchedEvents(selectedBuyerId),
-        api.listOrdersByBuyer(selectedBuyerId),
         api.getBuyerDemands(selectedBuyerId, 24),
       ]);
       setMatchedEvents(events);
-      setBuyerOrders(orders);
       setDemands(buyerDemands);
       if (events.length > 0 && !targetEventId) {
         setTargetEventId(events[0].event_id);
         setOfferedQtyKg(events[0].remaining_qty_kg);
         setLogisticsCostInr(events[0].estimated_logistics_inr);
+        if (!events[0].allow_split) {
+          setAllowPartialFill(false);
+        }
       }
     } catch {
       // Ignore transient poll errors
@@ -154,6 +148,11 @@ export function BuyerSimulatorView({ onSwitchToFarmer }: BuyerSimulatorViewProps
   }, [loadBuyerWorkspace]);
 
   const selectedBuyer = buyers.find((b) => b.id === selectedBuyerId) ?? null;
+
+  const handleRefreshAll = () => {
+    void loadBuyerWorkspace();
+    setOrdersRefreshSignal((n) => n + 1);
+  };
 
   const handleRefreshBuyerDemand = async () => {
     if (!selectedBuyerId) return;
@@ -172,6 +171,9 @@ export function BuyerSimulatorView({ onSwitchToFarmer }: BuyerSimulatorViewProps
     setTargetEventId(ev.event_id);
     setOfferedQtyKg(ev.remaining_qty_kg);
     setLogisticsCostInr(ev.estimated_logistics_inr);
+    if (!ev.allow_split) {
+      setAllowPartialFill(false);
+    }
     setQuoteError(null);
     setStaleChildEventId(null);
     setQuoteFeedback(null);
@@ -184,26 +186,47 @@ export function BuyerSimulatorView({ onSwitchToFarmer }: BuyerSimulatorViewProps
     try {
       const detail = await api.getSellEvent(childId);
       setOfferedQtyKg(detail.event.remaining_qty_kg);
+      if (!detail.event.allow_split) {
+        setAllowPartialFill(false);
+      }
     } catch {
       // Keep manual input if fetch fails
     }
   };
 
+  const selectedMatchedEvent =
+    matchedEvents.find((ev) => ev.event_id === targetEventId.trim()) ?? null;
+  const isFullLotLocked = selectedMatchedEvent
+    ? !selectedMatchedEvent.allow_split
+    : false;
+
   const handleSubmitQuote = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedBuyerId || !targetEventId.trim()) return;
+    if (
+      selectedMatchedEvent &&
+      !selectedMatchedEvent.allow_split &&
+      Number(offeredQtyKg) < Number(selectedMatchedEvent.remaining_qty_kg)
+    ) {
+      setQuoteError(t("fullLotOnlyLockHelper"));
+      return;
+    }
     setSubmittingQuote(true);
     setQuoteError(null);
     setStaleChildEventId(null);
     setQuoteFeedback(null);
 
     try {
-      const created = await api.submitQuote(targetEventId.trim().toUpperCase(), {
+      const effectiveQtyKg =
+        isFullLotLocked && selectedMatchedEvent
+          ? Number(selectedMatchedEvent.remaining_qty_kg)
+          : Number(offeredQtyKg);
+      const created = await api.submitQuote(targetEventId.trim(), {
         buyer_id: selectedBuyerId,
-        offered_qty_kg: Number(offeredQtyKg),
+        offered_qty_kg: effectiveQtyKg,
         gross_price_per_kg: Number(grossPricePerKg),
         logistics_cost_inr: Number(logisticsCostInr) || 0,
-        allow_partial_fill: allowPartialFill,
+        allow_partial_fill: isFullLotLocked ? false : allowPartialFill,
       });
       setQuoteFeedback(
         `Quote ${created.quote_id.slice(0, 8)} submitted on ${created.event_id} (Net: ${formatInr(
@@ -232,51 +255,13 @@ export function BuyerSimulatorView({ onSwitchToFarmer }: BuyerSimulatorViewProps
     }
   };
 
-  const handleWithdraw = async (order: Order) => {
-    try {
-      const res = await api.withdrawOrder(
-        order.order_id,
-        "Buyer withdrew within validation window"
-      );
-      setQuoteFeedback(
-        res.republished_child_event_id
-          ? `Order withdrawn; lot re-published as ${res.republished_child_event_id}.`
-          : "Order withdrawn."
-      );
-      await loadBuyerWorkspace();
-    } catch (err) {
-      setQuoteError(err instanceof ApiError ? err.message : "Withdraw failed");
-    }
-  };
-
-  const handleRenegotiate = async () => {
-    if (!renegOrder) return;
-    setRenegBusy(true);
-    setRenegError(null);
-    try {
-      await api.renegotiateOrder(renegOrder.order_id, {
-        ...(renegTotal.trim() ? { agreed_total_inr: Number(renegTotal) } : {}),
-        ...(renegGrade ? { grade: renegGrade } : {}),
-        ...(renegNotes.trim() ? { notes: renegNotes.trim() } : {}),
-      });
-      setRenegOrder(null);
-      await loadBuyerWorkspace();
-    } catch (err) {
-      setRenegError(
-        err instanceof ApiError ? err.message : "Renegotiation failed"
-      );
-    } finally {
-      setRenegBusy(false);
-    }
-  };
-
   return (
     <div className="space-y-4">
       {/* Buyer Selector Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:border-emerald-300 hover:shadow-md">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:border-violet-300 hover:shadow-md">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
               <Store className="h-5 w-5" />
             </div>
             <h2 className="text-base font-extrabold text-slate-900">
@@ -285,8 +270,8 @@ export function BuyerSimulatorView({ onSwitchToFarmer }: BuyerSimulatorViewProps
           </div>
           <button
             type="button"
-            onClick={() => void loadBuyerWorkspace()}
-            className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            onClick={handleRefreshAll}
+            className="tap-target inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loadingEvents ? "animate-spin" : ""}`} />
             {t("refresh")}
@@ -297,7 +282,7 @@ export function BuyerSimulatorView({ onSwitchToFarmer }: BuyerSimulatorViewProps
           <select
             value={buyerTypeFilter}
             onChange={(e) => setBuyerTypeFilter(e.target.value as BuyerType | "")}
-            className="tap-target rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium focus:border-emerald-600 focus:outline-none"
+            className="tap-target rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium focus:border-violet-600 focus:outline-none"
           >
             <option value="">{t("allBuyerTypes")}</option>
             <option value="LOCAL_VENDOR">{t("localVendor")}</option>
@@ -315,14 +300,14 @@ export function BuyerSimulatorView({ onSwitchToFarmer }: BuyerSimulatorViewProps
                 ? t("filterWithPinPlaceholder")
                 : t("filterNoPinPlaceholder")
             }
-            className="tap-target rounded-xl border border-slate-300 px-3 text-sm focus:border-emerald-600 focus:outline-none"
+            className="tap-target rounded-xl border border-slate-300 px-3 text-sm focus:border-violet-600 focus:outline-none"
           />
 
           <select
             disabled={buyersLoading}
             value={selectedBuyerId ?? ""}
             onChange={(e) => setSelectedBuyerId(Number(e.target.value))}
-            className="tap-target rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 focus:border-emerald-600 focus:outline-none"
+            className="tap-target rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 focus:border-violet-600 focus:outline-none"
           >
             {buyers.map((b) => (
               <option key={b.id} value={b.id}>
@@ -356,21 +341,324 @@ export function BuyerSimulatorView({ onSwitchToFarmer }: BuyerSimulatorViewProps
             <span className="text-xs text-slate-500">—</span>
           )}
 
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-semibold text-emerald-900">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-violet-200 bg-violet-50/70 px-3 py-1.5 text-xs font-semibold text-violet-900">
             <input
               type="checkbox"
               checked={activeDemandOnly}
               onChange={(e) => setActiveDemandOnly(e.target.checked)}
-              className="h-4 w-4 rounded accent-emerald-600"
+              className="h-4 w-4 rounded accent-violet-600"
             />
             {t("activeDemandOnly")}
           </label>
         </div>
       </div>
 
-      {/* Today's Active Demand Card */}
+      {/* Top Section (Primary Workspace): 2-Tab Bar (Buyer Orders vs Active OPEN Lots & Manual Quote) */}
+      <div
+        role="tablist"
+        aria-label="Buyer workspace sections"
+        className="grid grid-cols-1 gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1.5 sm:grid-cols-2"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={workspaceTab === "orders"}
+          onClick={() => setWorkspaceTab("orders")}
+          className={`tap-target flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs transition-all sm:text-sm ${
+            workspaceTab === "orders"
+              ? "border-violet-800 bg-violet-700 font-semibold text-white shadow-md ring-2 ring-violet-300/60"
+              : "border-violet-300 bg-violet-100/80 font-medium text-violet-900 hover:bg-violet-200/80"
+          }`}
+        >
+          <PackageCheck className="h-4 w-4 shrink-0" />
+          <span className="truncate">{t("buyerTabOrders")}</span>
+          <span
+            className={`rounded-full px-2 py-0.5 text-[10px] font-bold leading-none ${
+              workspaceTab === "orders"
+                ? "bg-white/20 text-white"
+                : "bg-violet-200 text-violet-900"
+            }`}
+          >
+            {orderCount}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={workspaceTab === "lots"}
+          onClick={() => setWorkspaceTab("lots")}
+          className={`tap-target flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs transition-all sm:text-sm ${
+            workspaceTab === "lots"
+              ? "border-violet-800 bg-violet-700 font-semibold text-white shadow-md ring-2 ring-violet-300/60"
+              : "border-violet-300 bg-violet-100/80 font-medium text-violet-900 hover:bg-violet-200/80"
+          }`}
+        >
+          <PackageOpen className="h-4 w-4 shrink-0" />
+          <span className="truncate">{t("buyerTabOpenLots")}</span>
+          <span
+            className={`rounded-full px-2 py-0.5 text-[10px] font-bold leading-none ${
+              workspaceTab === "lots"
+                ? "bg-white/20 text-white"
+                : "bg-violet-200 text-violet-900"
+            }`}
+          >
+            {matchedEvents.length}
+          </span>
+        </button>
+      </div>
+
+      {workspaceTab === "orders" ? (
+        <BuyerOrdersTable
+          buyerId={selectedBuyerId}
+          nowMs={nowMs}
+          refreshSignal={ordersRefreshSignal}
+          onOrderCountChange={setOrderCount}
+          onOrderUpdated={() => {
+            void loadBuyerWorkspace();
+          }}
+        />
+      ) : (
+        /* Matched Open Sell Events + Manual Quote Form */
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+          <div className="space-y-3 lg:col-span-3">
+            <h3 className="text-sm font-bold text-slate-900">
+              {t("matchedOpenLots")} ({matchedEvents.length})
+            </h3>
+            {matchedEvents.length === 0 ? (
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-7 text-center shadow-sm">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+                  <PackageOpen className="h-6 w-6" />
+                </div>
+                <h4 className="mt-3 text-sm font-bold text-slate-900">
+                  {t("noOpenLotsTitle")}
+                </h4>
+                <p className="mt-1 max-w-md text-xs text-slate-500">
+                  {t("noOpenLotsDesc")}
+                </p>
+                {onSwitchToFarmer && (
+                  <button
+                    type="button"
+                    onClick={onSwitchToFarmer}
+                    className="tap-target mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-violet-600 px-4 text-xs font-bold text-white shadow-sm transition hover:bg-violet-700"
+                  >
+                    <Sprout className="h-4 w-4" />
+                    {t("publishDemoLotCta")}
+                  </button>
+                )}
+              </div>
+            ) : (
+              matchedEvents.map((ev) => {
+                const localizedCrop = getLocalizedCropName(ev.commodity_name, lang);
+                return (
+                  <button
+                    key={ev.event_id}
+                    type="button"
+                    onClick={() => handleSelectMatchedEvent(ev)}
+                    className={`w-full cursor-pointer rounded-2xl border p-4 text-left shadow-sm transition-all hover:border-violet-300 hover:shadow-md ${
+                      targetEventId === ev.event_id
+                        ? "border-violet-600 bg-violet-50/60 ring-2 ring-violet-600"
+                        : "border-slate-200 bg-white"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="font-mono text-xs font-bold text-violet-700">
+                          {ev.event_id}
+                        </span>
+                        <h4 className="text-base font-bold text-slate-900">
+                          {localizedCrop}
+                          {lang !== "en" && (
+                            <span className="ml-1.5 text-xs font-medium text-slate-500">
+                              ({ev.commodity_name})
+                            </span>
+                          )}{" "}
+                          · Grade {ev.grade}
+                        </h4>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {!ev.allow_split ? (
+                          <span className="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-800">
+                            {t("fullLotOnlyBadge")}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                            {t("splitAllowedBadge")}
+                          </span>
+                        )}
+                        <span className="inline-flex items-center gap-1 rounded-full border border-violet-200 bg-violet-50 px-2.5 py-1 text-xs font-bold text-violet-700">
+                          <Clock className="h-3.5 w-3.5" />
+                          {formatCountdown(ev.expires_at, nowMs)}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-600">
+                      <span>
+                        {t("remainingLabel")}:{" "}
+                        <strong>{formatKg(ev.remaining_qty_kg)}</strong>
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="h-3.5 w-3.5 text-violet-600" />
+                        {ev.district} ({ev.pincode}) · {ev.distance_km.toFixed(1)} km
+                      </span>
+                      <span>Est. Logistics: {formatInr(ev.estimated_logistics_inr)}</span>
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+
+          {/* Manual Quote Submission Card */}
+          <form
+            onSubmit={(e) => void handleSubmitQuote(e)}
+            className="h-fit space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:border-violet-300 hover:shadow-md lg:col-span-2"
+          >
+            <h3 className="text-sm font-bold text-slate-900">
+              {t("submitManualQuote")}
+            </h3>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                {t("targetEventId")}
+              </label>
+              <input
+                type="text"
+                required
+                value={targetEventId}
+                onChange={(e) => setTargetEventId(e.target.value)}
+                placeholder="e.g. 563116_06Dec_01"
+                className="tap-target mt-1 w-full rounded-xl border border-slate-300 px-3 font-mono text-sm focus:border-violet-600 focus:outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t("offeredQty")}
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="1"
+                  required
+                  readOnly={isFullLotLocked}
+                  value={
+                    isFullLotLocked && selectedMatchedEvent
+                      ? selectedMatchedEvent.remaining_qty_kg
+                      : offeredQtyKg
+                  }
+                  onChange={(e) => {
+                    if (!isFullLotLocked) setOfferedQtyKg(e.target.value);
+                  }}
+                  className={`tap-target mt-1 w-full rounded-xl border px-3 text-sm font-semibold focus:outline-none ${
+                    isFullLotLocked
+                      ? "cursor-not-allowed border-indigo-300 bg-indigo-50/70 text-indigo-950"
+                      : "border-slate-300 focus:border-violet-600"
+                  }`}
+                />
+                {isFullLotLocked && (
+                  <p className="mt-1 text-[11px] font-medium text-indigo-700">
+                    {t("fullLotOnlyLockHelper")}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t("grossPrice")}
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="1"
+                  required
+                  value={grossPricePerKg}
+                  onChange={(e) => setGrossPricePerKg(e.target.value)}
+                  className="tap-target mt-1 w-full rounded-xl border border-slate-300 px-3 text-sm font-semibold focus:border-violet-600 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                {t("logisticsCost")}
+              </label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                required
+                value={logisticsCostInr}
+                onChange={(e) => setLogisticsCostInr(e.target.value)}
+                className="tap-target mt-1 w-full rounded-xl border border-slate-300 px-3 text-sm focus:border-violet-600 focus:outline-none"
+              />
+            </div>
+
+            <label
+              className={`flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold ${
+                isFullLotLocked
+                  ? "cursor-not-allowed text-slate-400 opacity-75"
+                  : "cursor-pointer text-slate-700"
+              }`}
+            >
+              <input
+                type="checkbox"
+                disabled={isFullLotLocked}
+                checked={isFullLotLocked ? false : allowPartialFill}
+                onChange={(e) => setAllowPartialFill(e.target.checked)}
+                className="h-4 w-4 rounded accent-violet-600"
+              />
+              {t("allowPartialFill")}
+            </label>
+
+            {quoteError && (
+              <div className="space-y-2 rounded-xl border border-amber-300 bg-[#FFFBEB] p-3 text-xs text-amber-950">
+                <div className="flex items-start gap-2 font-semibold">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D97706]" />
+                  <span>{quoteError}</span>
+                </div>
+                {staleChildEventId && (
+                  <button
+                    type="button"
+                    onClick={() => void handleJumpToChild(staleChildEventId)}
+                    className="tap-target inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#D97706] px-3 text-xs font-bold text-white hover:bg-amber-700"
+                  >
+                    {t("jumpToChildLot")} ({staleChildEventId})
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            )}
+
+            {quoteFeedback && (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-900">
+                {quoteFeedback}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={submittingQuote || !selectedBuyerId}
+              className="tap-target flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-violet-600 text-sm font-bold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {submittingQuote ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" /> Submitting...
+                </>
+              ) : (
+                <>
+                  <Send className="h-4 w-4" /> {t("submitQuoteBtn")}
+                </>
+              )}
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Bottom Section (Strictly Below Orders/Lots Workspace): Today's Active Demand Card */}
       {selectedBuyer && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:border-emerald-300 hover:shadow-md">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:border-violet-300 hover:shadow-md">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-extrabold text-slate-900">
@@ -384,7 +672,7 @@ export function BuyerSimulatorView({ onSwitchToFarmer }: BuyerSimulatorViewProps
               type="button"
               disabled={seedingDemand}
               onClick={() => void handleRefreshBuyerDemand()}
-              className="tap-target inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-60"
+              className="tap-target inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3 text-xs font-bold text-violet-700 transition hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${seedingDemand ? "animate-spin" : ""}`}
@@ -395,7 +683,7 @@ export function BuyerSimulatorView({ onSwitchToFarmer }: BuyerSimulatorViewProps
 
           {demandsLoading && demands.length === 0 ? (
             <div className="flex items-center justify-center py-6 text-xs text-slate-500">
-              <Loader2 className="mr-2 h-4 w-4 animate-spin text-emerald-600" /> Loading daily demand...
+              <Loader2 className="mr-2 h-4 w-4 animate-spin text-violet-600" /> Loading daily demand...
             </div>
           ) : demands.length === 0 ? (
             <div className="mt-3 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-500">
@@ -415,7 +703,7 @@ export function BuyerSimulatorView({ onSwitchToFarmer }: BuyerSimulatorViewProps
                     key={d.id}
                     className={`rounded-xl border p-2.5 text-xs ${
                       isSurplus
-                        ? "border-amber-200 bg-[#FFFBEB]"
+                        ? "border-indigo-200 bg-indigo-50/70"
                         : "border-slate-200 bg-slate-50/70"
                     }`}
                   >
@@ -430,12 +718,12 @@ export function BuyerSimulatorView({ onSwitchToFarmer }: BuyerSimulatorViewProps
                         </div>
                       </div>
                       {isSurplus ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-100/80 px-2 py-0.5 text-[10px] font-bold text-[#D97706]">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700">
                           <Warehouse className="h-3 w-3" />
                           {t("surplusModeBadge")}
                         </span>
                       ) : (
-                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                        <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-bold text-violet-800">
                           {pct}%
                         </span>
                       )}
@@ -444,7 +732,7 @@ export function BuyerSimulatorView({ onSwitchToFarmer }: BuyerSimulatorViewProps
                     <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
                       <div
                         className={`h-full rounded-full ${
-                          isSurplus ? "bg-[#D97706]" : "bg-emerald-600"
+                          isSurplus ? "bg-indigo-500" : "bg-violet-600"
                         }`}
                         style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
                       />
@@ -460,364 +748,6 @@ export function BuyerSimulatorView({ onSwitchToFarmer }: BuyerSimulatorViewProps
               })}
             </div>
           )}
-        </div>
-      )}
-
-      {/* Matched Open Sell Events + Manual Quote Form */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
-        <div className="space-y-3 lg:col-span-3">
-          <h3 className="text-sm font-bold text-slate-900">
-            {t("matchedOpenLots")} ({matchedEvents.length})
-          </h3>
-          {matchedEvents.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-7 text-center shadow-sm">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
-                <PackageOpen className="h-6 w-6" />
-              </div>
-              <h4 className="mt-3 text-sm font-bold text-slate-900">
-                {t("noOpenLotsTitle")}
-              </h4>
-              <p className="mt-1 max-w-md text-xs text-slate-500">
-                {t("noOpenLotsDesc")}
-              </p>
-              {onSwitchToFarmer && (
-                <button
-                  type="button"
-                  onClick={onSwitchToFarmer}
-                  className="tap-target mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
-                >
-                  <Sprout className="h-4 w-4" />
-                  {t("publishDemoLotCta")}
-                </button>
-              )}
-            </div>
-          ) : (
-            matchedEvents.map((ev) => {
-              const localizedCrop = getLocalizedCropName(ev.commodity_name, lang);
-              return (
-                <button
-                  key={ev.event_id}
-                  type="button"
-                  onClick={() => handleSelectMatchedEvent(ev)}
-                  className={`w-full rounded-2xl border p-4 text-left shadow-sm transition-all hover:border-emerald-300 hover:shadow-md ${
-                    targetEventId === ev.event_id
-                      ? "border-emerald-600 bg-emerald-50/50 ring-2 ring-emerald-600"
-                      : "border-slate-200 bg-white"
-                  }`}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <span className="font-mono text-xs font-bold text-emerald-700">
-                        {ev.event_id}
-                      </span>
-                      <h4 className="text-base font-bold text-slate-900">
-                        {localizedCrop}
-                        {lang !== "en" && (
-                          <span className="ml-1.5 text-xs font-medium text-slate-500">
-                            ({ev.commodity_name})
-                          </span>
-                        )}{" "}
-                        · Grade {ev.grade}
-                      </h4>
-                    </div>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
-                      <Clock className="h-3.5 w-3.5" />
-                      {formatCountdown(ev.expires_at, nowMs)}
-                    </span>
-                  </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-600">
-                    <span>
-                      {t("remainingLabel")}:{" "}
-                      <strong>{formatKg(ev.remaining_qty_kg)}</strong>
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5 text-emerald-600" />
-                      {ev.district} ({ev.pincode}) · {ev.distance_km.toFixed(1)} km
-                    </span>
-                    <span>Est. Logistics: {formatInr(ev.estimated_logistics_inr)}</span>
-                  </div>
-                </button>
-              );
-            })
-          )}
-        </div>
-
-        {/* Manual Quote Submission Card */}
-        <form
-          onSubmit={(e) => void handleSubmitQuote(e)}
-          className="h-fit space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:border-emerald-300 hover:shadow-md lg:col-span-2"
-        >
-          <h3 className="text-sm font-bold text-slate-900">
-            {t("submitManualQuote")}
-          </h3>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700">
-              {t("targetEventId")}
-            </label>
-            <input
-              type="text"
-              required
-              value={targetEventId}
-              onChange={(e) => setTargetEventId(e.target.value)}
-              placeholder="e.g. CX-KLR-8492"
-              className="tap-target mt-1 w-full rounded-xl border border-slate-300 px-3 font-mono text-sm uppercase focus:border-emerald-600 focus:outline-none"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-2.5">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                {t("offeredQty")}
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                min="1"
-                required
-                value={offeredQtyKg}
-                onChange={(e) => setOfferedQtyKg(e.target.value)}
-                className="tap-target mt-1 w-full rounded-xl border border-slate-300 px-3 text-sm font-semibold focus:border-emerald-600 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                {t("grossPrice")}
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                min="1"
-                required
-                value={grossPricePerKg}
-                onChange={(e) => setGrossPricePerKg(e.target.value)}
-                className="tap-target mt-1 w-full rounded-xl border border-slate-300 px-3 text-sm font-semibold focus:border-emerald-600 focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700">
-              {t("logisticsCost")}
-            </label>
-            <input
-              type="number"
-              step="0.01"
-              min="0"
-              required
-              value={logisticsCostInr}
-              onChange={(e) => setLogisticsCostInr(e.target.value)}
-              className="tap-target mt-1 w-full rounded-xl border border-slate-300 px-3 text-sm focus:border-emerald-600 focus:outline-none"
-            />
-          </div>
-
-          <label className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700">
-            <input
-              type="checkbox"
-              checked={allowPartialFill}
-              onChange={(e) => setAllowPartialFill(e.target.checked)}
-              className="h-4 w-4 rounded accent-emerald-600"
-            />
-            {t("allowPartialFill")}
-          </label>
-
-          {quoteError && (
-            <div className="space-y-2 rounded-xl border border-amber-300 bg-[#FFFBEB] p-3 text-xs text-amber-950">
-              <div className="flex items-start gap-2 font-semibold">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D97706]" />
-                <span>{quoteError}</span>
-              </div>
-              {staleChildEventId && (
-                <button
-                  type="button"
-                  onClick={() => void handleJumpToChild(staleChildEventId)}
-                  className="tap-target inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#D97706] px-3 text-xs font-bold text-white hover:bg-amber-700"
-                >
-                  {t("jumpToChildLot")} ({staleChildEventId})
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-          )}
-
-          {quoteFeedback && (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-900">
-              {quoteFeedback}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={submittingQuote || !selectedBuyerId}
-            className="tap-target flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-60"
-          >
-            {submittingQuote ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" /> Submitting...
-              </>
-            ) : (
-              <>
-                <Send className="h-4 w-4" /> {t("submitQuoteBtn")}
-              </>
-            )}
-          </button>
-        </form>
-      </div>
-
-      {/* Buyer Accepted Orders & T-2m Validation Controls */}
-      <div className="space-y-3">
-        <h3 className="text-sm font-bold text-slate-900">
-          {t("buyersOrders")} ({buyerOrders.length})
-        </h3>
-        {buyerOrders.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-500">
-            {t("noOrdersYet")}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {buyerOrders.map((order) => {
-              const withinWindow =
-                (order.status === "ACCEPTED" ||
-                  order.status === "RENEGOTIATED_CONFIRMED") &&
-                new Date(order.validation_deadline).getTime() > nowMs;
-              return (
-                <div
-                  key={order.order_id}
-                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="font-mono text-xs text-slate-500">
-                        Order #{order.order_id.slice(0, 8)} · {order.event_id}
-                      </div>
-                      <div className="mt-1 text-base font-bold text-slate-900">
-                        {formatKg(order.accepted_qty_kg)} ·{" "}
-                        {formatInr(order.agreed_total_inr)}
-                      </div>
-                    </div>
-                    <span
-                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${statusBadgeClasses(
-                        order.status
-                      )}`}
-                    >
-                      {order.status}
-                    </span>
-                  </div>
-
-                  {withinWindow && (
-                    <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
-                      <div className="text-xs font-semibold text-[#D97706]">
-                        Validation Window:{" "}
-                        <span className="font-mono">
-                          {formatCountdown(order.validation_deadline, nowMs)}
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setRenegOrder(order);
-                            setRenegTotal(order.agreed_total_inr);
-                            setRenegGrade("");
-                            setRenegNotes("");
-                            setRenegError(null);
-                          }}
-                          className="tap-target inline-flex items-center justify-center gap-1 rounded-xl border border-emerald-600 px-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50"
-                        >
-                          <Edit3 className="h-3.5 w-3.5" /> Validate / Renegotiate
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void handleWithdraw(order)}
-                          className="tap-target inline-flex items-center justify-center gap-1 rounded-xl border border-rose-300 bg-rose-50 px-2 text-xs font-bold text-rose-800 hover:bg-rose-100"
-                        >
-                          <RotateCcw className="h-3.5 w-3.5" /> Withdraw
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {renegOrder && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 sm:items-center sm:p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="w-full max-w-md rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <h4 className="text-base font-bold text-slate-900">
-                Buyer Validation / Renegotiation
-              </h4>
-              <button
-                type="button"
-                onClick={() => setRenegOrder(null)}
-                className="tap-target flex w-12 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="mt-4 space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Agreed Total (₹)
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  value={renegTotal}
-                  onChange={(e) => setRenegTotal(e.target.value)}
-                  className="tap-target mt-1 w-full rounded-xl border border-slate-300 px-3 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Inspected Grade
-                </label>
-                <select
-                  value={renegGrade}
-                  onChange={(e) => setRenegGrade(e.target.value as CropGrade | "")}
-                  className="tap-target mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm"
-                >
-                  <option value="">No grade change</option>
-                  <option value="A">Grade A</option>
-                  <option value="B">Grade B</option>
-                  <option value="C">Grade C</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Inspection Note (Zero-PII)
-                </label>
-                <input
-                  type="text"
-                  value={renegNotes}
-                  onChange={(e) => setRenegNotes(e.target.value)}
-                  placeholder="Quality verified at pickup"
-                  className="tap-target mt-1 w-full rounded-xl border border-slate-300 px-3 text-sm"
-                />
-              </div>
-              {renegError && (
-                <div className="rounded-xl bg-rose-50 p-2.5 text-xs text-rose-800">
-                  {renegError}
-                </div>
-              )}
-              <button
-                type="button"
-                disabled={renegBusy}
-                onClick={() => void handleRenegotiate()}
-                className="tap-target w-full rounded-xl bg-emerald-600 text-sm font-bold text-white hover:bg-emerald-700"
-              >
-                {renegBusy ? "Updating..." : "Confirm Order"}
-              </button>
-            </div>
-          </div>
         </div>
       )}
     </div>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ConfigDrawer } from "./components/ConfigDrawer";
 import { Header } from "./components/Header";
 import { PoliciesModal } from "./components/PoliciesModal";
+import { PortalMetricsFooter } from "./components/PortalMetricsFooter";
 import { BuyerSimulatorView } from "./components/buyer/BuyerSimulatorView";
 import { ExchangeDashboard } from "./components/dashboard/ExchangeDashboard";
 import { FarmerFlow } from "./components/farmer/FarmerFlow";
@@ -15,7 +16,7 @@ export function App() {
 
   return (
     <I18nProvider>
-      <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
+      <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-slate-900">
         <Header
           activeRole={activeRole}
           onSelectRole={setActiveRole}
@@ -23,7 +24,7 @@ export function App() {
           onOpenConfig={() => setConfigOpen(true)}
         />
 
-        <main className="mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-4 sm:px-6 sm:py-6">
           {activeRole === "farmer" && <FarmerFlow />}
           {activeRole === "buyer" && (
             <BuyerSimulatorView
@@ -32,6 +33,8 @@ export function App() {
           )}
           {activeRole === "dashboard" && <ExchangeDashboard />}
         </main>
+
+        <PortalMetricsFooter activeRole={activeRole} />
 
         <PoliciesModal
           open={policiesOpen}

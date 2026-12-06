@@ -66,6 +66,7 @@ class MatchedOpenEventOut(BaseModel):
     commodity_name: str
     grade: CropGrade
     sell_mode: SellMode
+    allow_split: bool
     original_qty_kg: Decimal
     remaining_qty_kg: Decimal
     pincode: str
@@ -308,6 +309,7 @@ async def list_matched_open_events(
                 commodity_name=commodity_name,
                 grade=event.grade,
                 sell_mode=event.sell_mode,
+                allow_split=event.allow_split,
                 original_qty_kg=event.original_qty_kg,
                 remaining_qty_kg=event.remaining_qty_kg,
                 pincode=event.pincode,

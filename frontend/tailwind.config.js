@@ -4,15 +4,16 @@ export default {
   theme: {
     extend: {
       colors: {
-        forest: {
-          900: "#1B4332",
-          800: "#24553F",
-          700: "#2D6A4F",
-          600: "#40916C",
-          100: "#D8F3DC",
-          50: "#F2FAF4",
+        brand: {
+          900: "#4C1D95",
+          700: "#6D28D9",
+          600: "#7C3AED",
+          300: "#C4B5FD",
+          200: "#DDD6FE",
+          100: "#EDE9FE",
+          50: "#F5F3FF",
         },
-        canvas: "#F7F8F5",
+        canvas: "#F8FAFC",
       },
     },
   },

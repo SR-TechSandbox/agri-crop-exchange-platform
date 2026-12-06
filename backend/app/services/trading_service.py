@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-import re
-import secrets
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.events import (
@@ -49,7 +49,7 @@ from app.scripts.seed_daily_demand import today_ist
 from app.services.config_service import RuntimeConfig, get_runtime_config
 from app.services.discovery_service import match_buyers_for_sell_mode
 
-_EVENT_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+IST = ZoneInfo("Asia/Kolkata")
 
 
 def _utc_now() -> datetime:
@@ -60,17 +60,63 @@ def _quantize_money(value: Decimal) -> Decimal:
     return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
-async def _generate_event_id(db: AsyncSession, district: str) -> str:
-    """Generate a unique readable event_id like CX-KLR-8492."""
-    letters = re.sub(r"[^A-Za-z]", "", district).upper()
-    prefix = (letters[:3] + "XXX")[:3]
-    for _ in range(10):
-        suffix = "".join(secrets.choice(_EVENT_ALPHABET) for _ in range(4))
-        candidate = f"CX-{prefix}-{suffix}"
-        existing = await db.get(SellEvent, candidate)
-        if existing is None:
+async def _generate_event_id(db: AsyncSession, pincode: str) -> str:
+    """Generate a unique readable event_id like 563116_06Dec_01 (IST date)."""
+    now_ist = datetime.now(IST)
+    date_tag = now_ist.strftime("%d%b")
+    day_start_utc = datetime(
+        now_ist.year, now_ist.month, now_ist.day, 0, 0, 0, tzinfo=IST
+    ).astimezone(timezone.utc)
+    prefix = f"{pincode}_{date_tag}_"
+
+    existing_ids = (
+        await db.execute(
+            select(SellEvent.event_id).where(
+                SellEvent.event_id == SellEvent.root_event_id,
+                SellEvent.event_id.like(f"{prefix}%"),
+                SellEvent.created_at >= day_start_utc,
+            )
+        )
+    ).scalars().all()
+
+    max_seq = 0
+    for eid in existing_ids:
+        suffix = eid[len(prefix) :]
+        if suffix.isdigit():
+            max_seq = max(max_seq, int(suffix))
+
+    start_seq = max(len(existing_ids), max_seq) + 1
+    for offset in range(100):
+        candidate = f"{prefix}{start_seq + offset:02d}"
+        if await db.get(SellEvent, candidate) is None:
             return candidate
-    return f"CX-{prefix}-{uuid4().hex[:6].upper()}"
+    return f"{prefix}{uuid4().hex[:6].upper()}"
+
+
+async def _generate_child_event_id(db: AsyncSession, root_event_id: str) -> str:
+    """Generate a unique child event_id like <root_event_id>_C1, _C2."""
+    prefix = f"{root_event_id}_C"
+    existing_ids = (
+        await db.execute(
+            select(SellEvent.event_id).where(
+                SellEvent.root_event_id == root_event_id,
+                SellEvent.event_id.like(f"{prefix}%"),
+            )
+        )
+    ).scalars().all()
+
+    max_n = 0
+    for eid in existing_ids:
+        suffix = eid[len(prefix) :]
+        if suffix.isdigit():
+            max_n = max(max_n, int(suffix))
+
+    start_n = max(len(existing_ids), max_n) + 1
+    for offset in range(100):
+        candidate = f"{prefix}{start_n + offset}"
+        if await db.get(SellEvent, candidate) is None:
+            return candidate
+    return f"{prefix}{uuid4().hex[:4].upper()}"
 
 
 async def _find_active_child_event_id(
@@ -96,13 +142,12 @@ async def _spawn_child_event(
     db: AsyncSession,
     *,
     parent_event: SellEvent,
-    district: str,
     qty_kg: Decimal,
     cfg: RuntimeConfig,
     now: datetime,
 ) -> SellEvent:
     """Create a linked child SellEvent for remaining or withdrawn quantity."""
-    child_id = await _generate_event_id(db, district)
+    child_id = await _generate_child_event_id(db, parent_event.root_event_id)
     freeze_at = now + timedelta(minutes=cfg.sim_freeze_window_mins)
     expires_at = max(
         parent_event.expires_at,
@@ -122,6 +167,7 @@ async def _spawn_child_event(
         version=1,
         max_radius_km=parent_event.max_radius_km,
         max_buyers=parent_event.max_buyers,
+        allow_split=parent_event.allow_split,
         notes=parent_event.notes,
         freeze_at=freeze_at,
         expires_at=expires_at,
@@ -171,6 +217,7 @@ def _sell_event_bus_payload(
         "pincode": event.pincode,
         "max_radius_km": event.max_radius_km,
         "max_buyers": event.max_buyers,
+        "allow_split": event.allow_split,
         "freeze_at": event.freeze_at.isoformat(),
         "expires_at": event.expires_at.isoformat(),
         "eligible_buyer_ids": eligible_buyer_ids,
@@ -253,13 +300,24 @@ async def publish_sell_event(
         )
 
     cfg = await get_runtime_config(db)
-    sell_mode = payload.sell_mode
-    if sell_mode is None:
-        sell_mode = (
-            SellMode.SINGLE
-            if payload.quantity_kg > cfg.single_sell_threshold_kg
-            else SellMode.DISTRIBUTED
+    expected_sell_mode = (
+        SellMode.SINGLE
+        if payload.quantity_kg > cfg.single_sell_threshold_kg
+        else SellMode.DISTRIBUTED
+    )
+    if payload.sell_mode is not None and payload.sell_mode != expected_sell_mode:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=(
+                f"sell_mode '{payload.sell_mode.value}' is not permitted for "
+                f"quantity_kg={payload.quantity_kg}. Lots > {cfg.single_sell_threshold_kg} kg "
+                f"must use SINGLE; lots <= {cfg.single_sell_threshold_kg} kg must use DISTRIBUTED."
+            ),
         )
+    sell_mode = expected_sell_mode
+    resolved_allow_split = (
+        False if sell_mode == SellMode.SINGLE else payload.allow_split
+    )
 
     if sell_mode == SellMode.SINGLE:
         resolved_max_radius_km = (
@@ -284,28 +342,38 @@ async def publish_sell_event(
             else cfg.default_local_max_buyers
         )
 
-    now = _utc_now()
-    event_id = await _generate_event_id(db, pin_row.district)
-    event = SellEvent(
-        event_id=event_id,
-        root_event_id=event_id,
-        parent_event_id=None,
-        commodity_id=payload.commodity_id,
-        grade=payload.grade,
-        sell_mode=sell_mode,
-        original_qty_kg=payload.quantity_kg,
-        remaining_qty_kg=payload.quantity_kg,
-        pincode=payload.pincode,
-        status=SellEventStatus.OPEN,
-        version=1,
-        max_radius_km=resolved_max_radius_km,
-        max_buyers=resolved_max_buyers,
-        notes=payload.notes,
-        freeze_at=now + timedelta(minutes=cfg.sim_freeze_window_mins),
-        expires_at=now + timedelta(minutes=cfg.sim_publish_window_mins),
-    )
-    db.add(event)
-    await db.commit()
+    event: SellEvent | None = None
+    for attempt in range(5):
+        now = _utc_now()
+        event_id = await _generate_event_id(db, payload.pincode)
+        event = SellEvent(
+            event_id=event_id,
+            root_event_id=event_id,
+            parent_event_id=None,
+            commodity_id=payload.commodity_id,
+            grade=payload.grade,
+            sell_mode=sell_mode,
+            original_qty_kg=payload.quantity_kg,
+            remaining_qty_kg=payload.quantity_kg,
+            pincode=payload.pincode,
+            status=SellEventStatus.OPEN,
+            version=1,
+            max_radius_km=resolved_max_radius_km,
+            max_buyers=resolved_max_buyers,
+            allow_split=resolved_allow_split,
+            notes=payload.notes,
+            freeze_at=now + timedelta(minutes=cfg.sim_freeze_window_mins),
+            expires_at=now + timedelta(minutes=cfg.sim_publish_window_mins),
+        )
+        db.add(event)
+        try:
+            await db.commit()
+            break
+        except IntegrityError:
+            await db.rollback()
+            if attempt == 4:
+                raise
+    assert event is not None
     await db.refresh(event)
 
     matched_buyers, radius_fallback_applied = await match_buyers_for_sell_mode(
@@ -397,6 +465,12 @@ async def submit_quote(
             db,
             event,
             f"Sell event '{event_id}' quote window has frozen or expired.",
+        )
+
+    if not event.allow_split and payload.offered_qty_kg < event.remaining_qty_kg:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="This lot requires a full-quantity quote (split orders not allowed).",
         )
 
     logistics_per_kg = payload.logistics_cost_inr / payload.offered_qty_kg
@@ -561,12 +635,9 @@ async def accept_single_quote(
 
     if event.remaining_qty_kg > Decimal("0"):
         event.status = SellEventStatus.PARTIALLY_FILLED_EXPIRED
-        pin_row = await db.get(Pincode, event.pincode)
-        district = pin_row.district if pin_row else "KRN"
         child = await _spawn_child_event(
             db,
             parent_event=event,
-            district=district,
             qty_kg=event.remaining_qty_kg,
             cfg=cfg,
             now=now,
@@ -656,6 +727,15 @@ async def accept_bulk_quotes(
             detail=f"No PENDING quotes available to accept on event '{event_id}'.",
         )
 
+    if not event.allow_split and (
+        (payload.quote_ids is not None and len(payload.quote_ids) > 1)
+        or len(selected_quotes) > 1
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Split / multi-quote acceptance is not allowed for this lot (allow_split=false).",
+        )
+
     # Price-Time Priority: highest net_price_per_kg first, earliest created_at FIFO tie-breaker
     selected_quotes.sort(
         key=lambda q: (-q.net_price_per_kg, q.created_at, q.quote_id)
@@ -710,12 +790,9 @@ async def accept_bulk_quotes(
 
         if event.remaining_qty_kg > Decimal("0"):
             event.status = SellEventStatus.PARTIALLY_FILLED_EXPIRED
-            pin_row = await db.get(Pincode, event.pincode)
-            district = pin_row.district if pin_row else "KRN"
             child = await _spawn_child_event(
                 db,
                 parent_event=event,
-                district=district,
                 qty_kg=event.remaining_qty_kg,
                 cfg=cfg,
                 now=now,
@@ -872,12 +949,9 @@ async def withdraw_order(
         and not is_root_cancelled
         and now < max(root_event.expires_at, order.validation_deadline)
     ):
-        pin_row = await db.get(Pincode, source_event.pincode)
-        district = pin_row.district if pin_row else "KRN"
         child = await _spawn_child_event(
             db,
             parent_event=source_event,
-            district=district,
             qty_kg=order.accepted_qty_kg,
             cfg=cfg,
             now=now,

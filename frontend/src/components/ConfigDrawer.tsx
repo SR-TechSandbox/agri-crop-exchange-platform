@@ -1,6 +1,6 @@
-import { Check, Loader2, RefreshCw, X } from "lucide-react";
+import { Loader2, Lock, RefreshCw, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { api, ApiError } from "../api/client";
+import { api } from "../api/client";
 import type { SystemConfigItem } from "../types/api";
 
 interface ConfigDrawerProps {
@@ -26,10 +26,7 @@ const FRIENDLY_LABELS: Record<string, string> = {
 
 export function ConfigDrawer({ open, onClose }: ConfigDrawerProps) {
   const [items, setItems] = useState<SystemConfigItem[]>([]);
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
-  const [savingKey, setSavingKey] = useState<string | null>(null);
-  const [savedKey, setSavedKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const loadConfig = async () => {
@@ -38,11 +35,6 @@ export function ConfigDrawer({ open, onClose }: ConfigDrawerProps) {
     try {
       const res = await api.getSystemConfig();
       setItems(res.items);
-      const nextDrafts: Record<string, string> = {};
-      res.items.forEach((item) => {
-        nextDrafts[item.config_key] = item.config_value;
-      });
-      setDrafts(nextDrafts);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load config");
     } finally {
@@ -57,32 +49,6 @@ export function ConfigDrawer({ open, onClose }: ConfigDrawerProps) {
   }, [open]);
 
   if (!open) return null;
-
-  const handleSave = async (key: string) => {
-    const raw = drafts[key];
-    const num = Number(raw);
-    if (Number.isNaN(num)) {
-      setError(`Invalid numeric value for ${key}`);
-      return;
-    }
-    setSavingKey(key);
-    setError(null);
-    try {
-      const updated = await api.updateSystemConfig(key, num);
-      setItems((prev) =>
-        prev.map((item) => (item.config_key === key ? updated : item))
-      );
-      setDrafts((prev) => ({ ...prev, [key]: updated.config_value }));
-      setSavedKey(key);
-      setTimeout(() => setSavedKey(null), 1800);
-    } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : "Failed to update parameter"
-      );
-    } finally {
-      setSavingKey(null);
-    }
-  };
 
   return (
     <div
@@ -101,7 +67,7 @@ export function ConfigDrawer({ open, onClose }: ConfigDrawerProps) {
               Simulator Parameters
             </h2>
             <p className="text-xs text-slate-500">
-              Live tuning backed by <code>/api/v1/config</code>
+              Active exchange rules from <code>/api/v1/config</code>
             </p>
           </div>
           <div className="flex items-center gap-1">
@@ -109,7 +75,7 @@ export function ConfigDrawer({ open, onClose }: ConfigDrawerProps) {
               type="button"
               onClick={() => void loadConfig()}
               aria-label="Reload configuration"
-              className="tap-target flex w-12 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"
+              className="tap-target flex w-12 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-all hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             </button>
@@ -117,11 +83,16 @@ export function ConfigDrawer({ open, onClose }: ConfigDrawerProps) {
               type="button"
               onClick={onClose}
               aria-label="Close config drawer"
-              className="tap-target flex w-12 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"
+              className="tap-target flex w-12 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-all hover:border-slate-300 hover:bg-slate-100"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
+        </div>
+
+        <div className="mx-5 mt-4 flex items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-900">
+          <Lock className="h-3.5 w-3.5 shrink-0 text-violet-700" />
+          <span>Read-only · Managed via backend configuration</span>
         </div>
 
         {error && (
@@ -130,71 +101,38 @@ export function ConfigDrawer({ open, onClose }: ConfigDrawerProps) {
           </div>
         )}
 
-        <div className="flex-1 space-y-3 overflow-y-auto p-5">
+        <div className="flex-1 space-y-2.5 overflow-y-auto p-5">
           {loading && items.length === 0 ? (
             <div className="flex items-center justify-center py-12 text-slate-500">
-              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+              <Loader2 className="mr-2 h-5 w-5 animate-spin text-violet-600" />
               Loading simulator parameters...
             </div>
           ) : (
-            items.map((item) => {
-              const changed = drafts[item.config_key] !== item.config_value;
-              const isSaving = savingKey === item.config_key;
-              const isSaved = savedKey === item.config_key;
-              return (
-                <div
-                  key={item.config_key}
-                  className="rounded-xl border border-slate-200 bg-slate-50/70 p-3"
-                >
-                  <label
-                    htmlFor={`cfg-${item.config_key}`}
-                    className="block text-sm font-semibold text-slate-800"
-                  >
-                    {FRIENDLY_LABELS[item.config_key] ?? item.config_key}
-                  </label>
-                  {item.description && (
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      {item.description}
-                    </p>
-                  )}
-                  <div className="mt-2 flex items-center gap-2">
-                    <input
-                      id={`cfg-${item.config_key}`}
-                      type="number"
-                      step="any"
-                      value={drafts[item.config_key] ?? item.config_value}
-                      onChange={(e) =>
-                        setDrafts((prev) => ({
-                          ...prev,
-                          [item.config_key]: e.target.value,
-                        }))
-                      }
-                      className="tap-target w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 focus:border-emerald-600 focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      disabled={isSaving || !changed}
-                      onClick={() => void handleSave(item.config_key)}
-                      className={`tap-target shrink-0 rounded-xl px-4 text-xs font-semibold transition ${
-                        isSaved
-                          ? "bg-emerald-600 text-white"
-                          : changed
-                            ? "bg-emerald-600 text-white hover:bg-emerald-700"
-                            : "bg-slate-200 text-slate-500"
-                      }`}
-                    >
-                      {isSaving ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : isSaved ? (
-                        <Check className="h-4 w-4" />
-                      ) : (
-                        "Save"
-                      )}
-                    </button>
+            items.map((item) => (
+              <div
+                key={item.config_key}
+                className="rounded-xl border border-slate-200 bg-slate-50/70 p-3"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-slate-800">
+                      {FRIENDLY_LABELS[item.config_key] ?? item.config_key}
+                    </div>
+                    <div className="mt-0.5 font-mono text-[11px] text-slate-400">
+                      {item.config_key}
+                    </div>
                   </div>
+                  <span className="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-mono text-sm font-bold text-violet-900 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                    {item.config_value}
+                  </span>
                 </div>
-              );
-            })
+                {item.description && (
+                  <p className="mt-1.5 text-xs text-slate-500">
+                    {item.description}
+                  </p>
+                )}
+              </div>
+            ))
           )}
         </div>
       </div>

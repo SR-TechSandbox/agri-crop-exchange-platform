@@ -58,7 +58,7 @@ export function PoliciesModal({ open, onClose }: PoliciesModalProps) {
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
+        <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1.5">
           {(
             [
               ["farmer", "Farmer Policy"],
@@ -70,10 +70,10 @@ export function PoliciesModal({ open, onClose }: PoliciesModalProps) {
               key={id}
               type="button"
               onClick={() => setTab(id)}
-              className={`tap-target rounded-lg px-2 text-xs font-semibold transition ${
+              className={`tap-target cursor-pointer rounded-lg border px-2 text-xs transition-all ${
                 tab === id
-                  ? "bg-white text-emerald-700 shadow-sm"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "border-violet-800 bg-violet-700 font-semibold text-white shadow-md ring-2 ring-violet-300/60"
+                  : "border-violet-300 bg-violet-100/80 font-medium text-violet-900 hover:bg-violet-200/80"
               }`}
             >
               {label}
@@ -96,7 +96,7 @@ export function PoliciesModal({ open, onClose }: PoliciesModalProps) {
               </li>
               <li>
                 <strong>Save Your Event ID:</strong> Zero-login simulator tracks your
-                lot via Event ID (e.g. <code>CX-KLR-8492</code>) and auto-splits
+                lot via Event ID (e.g. <code>563116_06Dec_01</code>) and auto-splits
                 unallocated quantities into linked child lots under the same Root ID.
               </li>
             </ul>
@@ -145,7 +145,7 @@ export function PoliciesModal({ open, onClose }: PoliciesModalProps) {
         <button
           type="button"
           onClick={onClose}
-          className="tap-target mt-6 w-full rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700"
+          className="tap-target mt-6 w-full cursor-pointer rounded-xl bg-violet-600 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700"
         >
           Got It
         </button>

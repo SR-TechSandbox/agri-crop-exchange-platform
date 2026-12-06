@@ -1,0 +1,279 @@
+# CropXchange Production Stack — Phase 6
+# Sized for OCI Always Free VM + Caddy automatic HTTPS reverse proxy.
+# Usage:
+#   cp .env.prod.example .env.prod
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cropxchange-prod-postgres
+    restart: unless-stopped
+    env_file:
+      - path: .env.prod
+        required: false
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-cropxchange}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cropxchange_dev_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-cropxchange}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - cropxchange_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cropxchange} -d ${POSTGRES_DB:-cropxchange}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  redis:
+    image: redis:7-alpine
+    container_name: cropxchange-prod-redis
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory
+      - 192mb
+      - --maxmemory-policy
+      - allkeys-lru
+    volumes:
+      - redis_data:/data
+    networks:
+      - cropxchange_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:latest
+    container_name: cropxchange-prod-redpanda
+    restart: unless-stopped
+    command:
+      - redpanda
+      - start
+      - --overprovisioned
+      - --smp
+      - "1"
+      - --memory
+      - 512M
+      - --reserve-memory
+      - 0M
+      - --node-id
+      - "0"
+      - --check=false
+      - --kafka-addr
+      - internal://0.0.0.0:9092
+      - --advertise-kafka-addr
+      - internal://redpanda:9092
+      - --pandaproxy-addr
+      - internal://0.0.0.0:8082
+      - --advertise-pandaproxy-addr
+      - internal://redpanda:8082
+    volumes:
+      - redpanda_data:/var/lib/redpanda/data
+    networks:
+      - cropxchange_net
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -E 'Healthy:.+true' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 25s
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cropxchange-prod-api
+    restart: unless-stopped
+    env_file:
+      - path: .env.prod
+        required: false
+    environment:
+      APP_NAME: ${APP_NAME:-CropXchange Simulator}
+      APP_ENV: ${APP_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      METRICS_SALT: ${METRICS_SALT:-cropxchange-zero-pii-visitor-salt-v1}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      POSTGRES_USER: ${POSTGRES_USER:-cropxchange}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cropxchange_dev_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-cropxchange}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      REDIS_URL: redis://redis:6379/0
+      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+      SEED_DATA_DIR: /app/data/seed
+    command:
+      - sh
+      - -c
+      - "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8001 --workers 2"
+    volumes:
+      - ./data:/app/data:ro
+    networks:
+      - cropxchange_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      redpanda:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8001/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  buyer_simulator:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cropxchange-prod-buyer-simulator
+    restart: unless-stopped
+    env_file:
+      - path: .env.prod
+        required: false
+    environment:
+      APP_NAME: ${APP_NAME:-CropXchange Simulator}
+      APP_ENV: ${APP_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      POSTGRES_USER: ${POSTGRES_USER:-cropxchange}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cropxchange_dev_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-cropxchange}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      REDIS_URL: redis://redis:6379/0
+      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+    command: ["python", "-m", "app.workers.buyer_simulator"]
+    networks:
+      - cropxchange_net
+    depends_on:
+      api:
+        condition: service_healthy
+      redpanda:
+        condition: service_started
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+
+  scheduler:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cropxchange-prod-scheduler
+    restart: unless-stopped
+    env_file:
+      - path: .env.prod
+        required: false
+    environment:
+      APP_NAME: ${APP_NAME:-CropXchange Simulator}
+      APP_ENV: ${APP_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      POSTGRES_USER: ${POSTGRES_USER:-cropxchange}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cropxchange_dev_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-cropxchange}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      REDIS_URL: redis://redis:6379/0
+      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+      SEED_DATA_DIR: /app/data/seed
+    command: ["python", "-m", "app.workers.scheduler"]
+    volumes:
+      - ./data:/app/data:ro
+    networks:
+      - cropxchange_net
+    depends_on:
+      api:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: cropxchange-prod-frontend
+    restart: unless-stopped
+    networks:
+      - cropxchange_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:80/ >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: cropxchange-prod-caddy
+    restart: unless-stopped
+    env_file:
+      - path: .env.prod
+        required: false
+    environment:
+      DOMAIN: ${DOMAIN:-${SITE_ADDRESS:-:80}}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - cropxchange_net
+    depends_on:
+      api:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+networks:
+  cropxchange_net:
+    driver: bridge
+
+volumes:
+  pg_data:
+  redis_data:
+  redpanda_data:
+  caddy_data:
+  caddy_config:

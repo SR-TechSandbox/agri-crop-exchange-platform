@@ -13,13 +13,16 @@ import type {
   CropGrade,
   DashboardSummary,
   EnrichedBuyQuote,
+  EnrichedOrder,
   MatchedOpenEvent,
   NearbyBuyersResponse,
   Order,
   OrderWithdrawResponse,
   PincodeInfo,
+  PortalMetrics,
   SellEventCreatePayload,
   SellEventDetailResponse,
+  SellEventListItem,
   SellEventPublishResponse,
   SystemConfigItem,
 } from "../types/api";
@@ -107,6 +110,13 @@ export const api = {
     });
   },
 
+  listSellEvents(status: string = "OPEN") {
+    const qs = new URLSearchParams({ status });
+    return requestJson<SellEventListItem[]>(
+      `/api/v1/sell-events?${qs.toString()}`
+    );
+  },
+
   getSellEvent(eventId: string) {
     return requestJson<SellEventDetailResponse>(
       `/api/v1/sell-events/${encodeURIComponent(eventId)}`
@@ -163,14 +173,35 @@ export const api = {
     );
   },
 
+  listOrders(params?: {
+    scope?: "today" | "history" | "all";
+    status?: string;
+    buyer_id?: number;
+    root_event_id?: string;
+  }) {
+    const qs = new URLSearchParams();
+    if (params?.scope) qs.set("scope", params.scope);
+    if (params?.status) qs.set("status", params.status);
+    if (params?.buyer_id !== undefined) qs.set("buyer_id", String(params.buyer_id));
+    if (params?.root_event_id) qs.set("root_event_id", params.root_event_id);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return requestJson<EnrichedOrder[]>(`/api/v1/orders${suffix}`);
+  },
+
+  getOrder(orderId: string) {
+    return requestJson<EnrichedOrder>(
+      `/api/v1/orders/${encodeURIComponent(orderId)}`
+    );
+  },
+
   listOrdersByRoot(rootEventId: string) {
-    return requestJson<Order[]>(
+    return requestJson<EnrichedOrder[]>(
       `/api/v1/orders?root_event_id=${encodeURIComponent(rootEventId)}`
     );
   },
 
   listOrdersByBuyer(buyerId: number) {
-    return requestJson<Order[]>(`/api/v1/orders?buyer_id=${buyerId}`);
+    return requestJson<EnrichedOrder[]>(`/api/v1/orders?buyer_id=${buyerId}`);
   },
 
   renegotiateOrder(
@@ -250,13 +281,13 @@ export const api = {
     return requestJson<{ items: SystemConfigItem[] }>("/api/v1/config");
   },
 
-  updateSystemConfig(configKey: string, configValue: number) {
-    return requestJson<SystemConfigItem>(
-      `/api/v1/config/${encodeURIComponent(configKey)}`,
-      {
-        method: "PATCH",
-        body: JSON.stringify({ config_value: configValue }),
-      }
-    );
+  recordPortalVisit() {
+    return requestJson<PortalMetrics>("/api/v1/metrics/visit", {
+      method: "POST",
+    });
+  },
+
+  getPortalMetrics() {
+    return requestJson<PortalMetrics>("/api/v1/metrics");
   },
 };

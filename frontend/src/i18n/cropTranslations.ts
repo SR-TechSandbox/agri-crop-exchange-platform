@@ -7,6 +7,7 @@ export interface CropTranslationEntry {
   ta: string;
   te: string;
   mr: string;
+  ml: string;
   aliases?: string[];
 }
 
@@ -17,7 +18,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "காராமணி பயறு",
     te: "అలసందలు",
     mr: "चवळी",
-    aliases: ["alasande", "lobia", "chavali", "black eyed pea"],
+    ml: "വൻപയർ (അലസന്തെ)",
+    aliases: ["alasande", "lobia", "chavali", "black eyed pea", "vanpayar"],
   },
   Alsandikai: {
     kn: "ಅಲಸಂದೆಕಾಯಿ",
@@ -25,7 +27,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "காராமணி காய்",
     te: "అలసంద కాయ",
     mr: "चवळी शेंग",
-    aliases: ["alsandikai", "alasande kayi", "barbati", "yardlong bean"],
+    ml: "അച്ചിങ്ങാപ്പയർ",
+    aliases: ["alsandikai", "alasande kayi", "barbati", "yardlong bean", "achingapayar", "payar"],
   },
   Antawala: {
     kn: "ಅಂಟುವಾಳ",
@@ -33,7 +36,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பூந்திக்கொட்டை",
     te: "కుంకుడుకాయ",
     mr: "रिठा",
-    aliases: ["antawala", "antuvala", "reetha", "soapnut"],
+    ml: "സോപ്പ് നട്ട് (അന്തവാള)",
+    aliases: ["antawala", "antuvala", "reetha", "soapnut", "uruvangi"],
   },
   Apple: {
     kn: "ಸೇಬು",
@@ -41,6 +45,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "ஆப்பிள்",
     te: "ఆపిల్",
     mr: "सफरचंद",
+    ml: "ആപ്പിൾ",
     aliases: ["sebu", "seb", "safarchand"],
   },
   "Arecanut(Betelnut/Supari)": {
@@ -49,7 +54,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பாக்கு",
     te: "వక్క",
     mr: "सुपारी",
-    aliases: ["adike", "supari", "betelnut", "arecanut", "paakku"],
+    ml: "അടയ്ക്ക",
+    aliases: ["adike", "supari", "betelnut", "arecanut", "paakku", "adakka", "pakku"],
   },
   Ashgourd: {
     kn: "ಬೂದು ಕುಂಬಳಕಾಯಿ",
@@ -57,7 +63,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "வெள்ளை பூசணி",
     te: "బూడిద గుమ్మడి",
     mr: "कोहळा",
-    aliases: ["boodu kumbalakayi", "kumbala", "petha", "kohala"],
+    ml: "കുമ്പളങ്ങ",
+    aliases: ["boodu kumbalakayi", "kumbala", "petha", "kohala", "kumbalanga", "kumbalam"],
   },
   "Avare Dal": {
     kn: "ಅವರೆ ಬೇಳೆ",
@@ -65,7 +72,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "அவரை பருப்பு",
     te: "అనప పప్పు",
     mr: "पावटा डाळ",
-    aliases: ["avare bele", "avare", "pavta dal"],
+    ml: "അവര പരിപ്പ്",
+    aliases: ["avare bele", "avare", "pavta dal", "avara parippu"],
   },
   "Bajra(Pearl Millet/Cumbu)": {
     kn: "ಸಜ್ಜೆ",
@@ -73,7 +81,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "கம்பு",
     te: "సజ్జలు",
     mr: "बाजरी",
-    aliases: ["sajje", "bajra", "bajri", "cumbu", "kambu"],
+    ml: "കമ്പം (ബജ്‌റ)",
+    aliases: ["sajje", "bajra", "bajri", "cumbu", "kambu", "kambam"],
   },
   Banana: {
     kn: "ಬಾಳೆಹಣ್ಣು",
@@ -81,7 +90,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "வாழைப்பழம்",
     te: "అరటిపండు",
     mr: "केळे",
-    aliases: ["balehannu", "baale", "kela", "kele", "vazhai", "arati"],
+    ml: "വാഴപ്പഴം",
+    aliases: ["balehannu", "baale", "kela", "kele", "vazhai", "arati", "vazhappazham", "pazham", "ethapazham"],
   },
   "Banana - Green": {
     kn: "ಬಾಳೆಕಾಯಿ (ಹಸಿ)",
@@ -89,7 +99,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "வாழைக்காய்",
     te: "అరటికాయ",
     mr: "कच्चे केळे",
-    aliases: ["balekayi", "kacha kela", "vazhakkai", "aratikaya"],
+    ml: "വാഴക്കായ (പച്ചക്കായ)",
+    aliases: ["balekayi", "kacha kela", "vazhakkai", "aratikaya", "vazhakkaya", "pachakkaya", "ethakkaya"],
   },
   "Barley(Jau)": {
     kn: "ಜವೆಗೋಧಿ (ಬಾರ್ಲಿ)",
@@ -97,6 +108,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பார்லி",
     te: "బార్లీ",
     mr: "जव (बार्ली)",
+    ml: "ബാർലി",
     aliases: ["jau", "javegodhi", "barley"],
   },
   Beans: {
@@ -105,6 +117,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பீன்ஸ்",
     te: "బీన్స్",
     mr: "फरसबी",
+    ml: "ബീൻസ്",
     aliases: ["hurulikayi", "beans", "farasbi"],
   },
   Beetroot: {
@@ -113,6 +126,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பீட்ரூட்",
     te: "బీట్‌రూట్",
     mr: "बीट",
+    ml: "ബീറ്റ്‌റൂട്ട്",
     aliases: ["chukandar", "beet", "beetroot"],
   },
   "Bengal Gram Dal(Chana Dal)": {
@@ -121,7 +135,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "கடலைப் பருப்பு",
     te: "శనగపప్పు",
     mr: "हरभरा डाळ",
-    aliases: ["kadale bele", "chana dal", "harbhara dal", "sanagapappu"],
+    ml: "കടലപ്പരിപ്പ്",
+    aliases: ["kadale bele", "chana dal", "harbhara dal", "sanagapappu", "kadalaparippu", "kadala parippu"],
   },
   "Bengal Gram(Gram)(Whole)": {
     kn: "ಕಡಲೆ ಕಾಳು",
@@ -129,7 +144,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "கொண்டைக்கடலை",
     te: "శనగలు",
     mr: "हरभरा",
-    aliases: ["kadale kalu", "chana", "harbhara", "chickpea"],
+    ml: "കടല",
+    aliases: ["kadale kalu", "chana", "harbhara", "chickpea", "kadala", "vellakadala"],
   },
   "Betal Leaves": {
     kn: "ವೀಳ್ಯದೆಲೆ",
@@ -137,7 +153,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "வெற்றிலை",
     te: "తమలపాకు",
     mr: "नागवेल (पान)",
-    aliases: ["veelyadele", "paan", "betel", "vetrilai", "tamalapaku"],
+    ml: "വെറ്റില",
+    aliases: ["veelyadele", "paan", "betel", "vetrilai", "tamalapaku", "vettila"],
   },
   "Bitter gourd": {
     kn: "ಹಾಗಲಕಾಯಿ",
@@ -145,7 +162,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பாகற்காய்",
     te: "కాకరకాయ",
     mr: "कारले",
-    aliases: ["hagalakayi", "karela", "karle", "kakarakaya", "pavakkai"],
+    ml: "പാവയ്ക്ക",
+    aliases: ["hagalakayi", "karela", "karle", "kakarakaya", "pavakkai", "pavakka", "kaippakka"],
   },
   "Black Gram Dal(Urd Dal)": {
     kn: "ಉದ್ದಿನ ಬೇಳೆ",
@@ -153,7 +171,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "உளுந்து பருப்பு",
     te: "మినపప్పు",
     mr: "उडीद डाळ",
-    aliases: ["uddina bele", "urad dal", "udid dal", "minapappu"],
+    ml: "ഉഴുന്ന് പരിപ്പ്",
+    aliases: ["uddina bele", "urad dal", "udid dal", "minapappu", "uzhunnu parippu"],
   },
   "Black Gram(Urd Beans)(Whole)": {
     kn: "ಉದ್ದಿನ ಕಾಳು",
@@ -161,7 +180,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "உளுந்து",
     te: "మినుములు",
     mr: "उडीद",
-    aliases: ["uddina kalu", "urad", "udid", "ulundu"],
+    ml: "ഉഴുന്ന്",
+    aliases: ["uddina kalu", "urad", "udid", "ulundu", "uzhunnu"],
   },
   "Black pepper": {
     kn: "ಕರಿಮೆಣಸು",
@@ -169,7 +189,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "மிளகு",
     te: "మిరియాలు",
     mr: "काळी मिरी",
-    aliases: ["karimenasu", "kali mirch", "miriyalu", "milagu"],
+    ml: "കുരുമുളക്",
+    aliases: ["karimenasu", "kali mirch", "miriyalu", "milagu", "kurumulaku", "nalla mulaku"],
   },
   Borehannu: {
     kn: "ಬೋರೆಹಣ್ಣು",
@@ -177,7 +198,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "இலந்தை பழம்",
     te: "రేగుపండు",
     mr: "बोर",
-    aliases: ["borehannu", "ber", "bor", "regu"],
+    ml: "ഇലന്തപ്പഴം (ബെർ)",
+    aliases: ["borehannu", "ber", "bor", "regu", "ilanthapazham"],
   },
   "Bottle gourd": {
     kn: "ಸೋರೆಕಾಯಿ",
@@ -185,7 +207,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "சுரைக்காய்",
     te: "సొరకాయ",
     mr: "दुधी भोपळा",
-    aliases: ["sorekayi", "lauki", "doodhi", "sorakaya", "suraikkai"],
+    ml: "ചുരയ്ക്ക",
+    aliases: ["sorekayi", "lauki", "doodhi", "sorakaya", "suraikkai", "churakka", "churakkaya"],
   },
   Brinjal: {
     kn: "ಬದನೆಕಾಯಿ",
@@ -193,7 +216,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "கத்தரிக்காய்",
     te: "వంకాయ",
     mr: "वांगी",
-    aliases: ["badanekai", "badanekayi", "baingan", "vangi", "vankaya", "eggplant"],
+    ml: "വഴുതനങ്ങ",
+    aliases: ["badanekai", "badanekayi", "baingan", "vangi", "vankaya", "eggplant", "vazhuthananga", "kathirikka"],
   },
   Bullar: {
     kn: "ಬುಲ್ಲರ್ (ಅವರೆ)",
@@ -201,6 +225,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பல்லார் அவரை",
     te: "బుల్లర్ చిక్కుడు",
     mr: "वाल (पापडी)",
+    ml: "ബുള്ളർ അവര",
     aliases: ["bullar", "ballar", "val", "sem"],
   },
   "Bunch Beans": {
@@ -209,6 +234,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "கொத்து பீன்ஸ்",
     te: "గుత్తి చిక్కుడు",
     mr: "घेवडा",
+    ml: "കൊത്ത് ബീൻസ്",
     aliases: ["bunch beans", "ghevda", "huruli"],
   },
   Cabbage: {
@@ -217,7 +243,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "முட்டைக்கோஸ்",
     te: "క్యాబేజీ",
     mr: "कोबी",
-    aliases: ["elekosu", "patta gobhi", "kobi", "muttaikose"],
+    ml: "കാബേജ്",
+    aliases: ["elekosu", "patta gobhi", "kobi", "muttaikose", "muttakose"],
   },
   Capsicum: {
     kn: "ದೊಡ್ಡ ಮೆಣಸಿನಕಾಯಿ (ಕ್ಯಾಪ್ಸಿಕಂ)",
@@ -225,7 +252,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "குடைமிளகாய்",
     te: "క్యాప్సికం",
     mr: "ढोबळी मिरची",
-    aliases: ["dodda menasinakayi", "shimla mirch", "dhobali mirchi", "bell pepper"],
+    ml: "കാപ്സിക്കം",
+    aliases: ["dodda menasinakayi", "shimla mirch", "dhobali mirchi", "bell pepper", "kudamulaku"],
   },
   Carrot: {
     kn: "ಕ್ಯಾರೆಟ್ (ಗಜರಿ)",
@@ -233,6 +261,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "கேரட்",
     te: "క్యారెట్",
     mr: "गाजर",
+    ml: "കാരറ്റ്",
     aliases: ["gajar", "gajari", "carrot"],
   },
   Cashewnuts: {
@@ -241,7 +270,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "முந்திரி",
     te: "జీడిపప్పు",
     mr: "काजू",
-    aliases: ["godambi", "kaju", "mundiri", "jeedipappu"],
+    ml: "കശുവണ്ടി",
+    aliases: ["godambi", "kaju", "mundiri", "jeedipappu", "kashuvandi", "andiparippu"],
   },
   Cauliflower: {
     kn: "ಹೂಕೋಸು",
@@ -249,6 +279,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "காலிஃபிளவர்",
     te: "కాలీఫ్లవర్",
     mr: "फ्लॉवर",
+    ml: "കോളിഫ്ലവർ",
     aliases: ["hookosu", "phool gobhi", "gobhi", "flower"],
   },
   "Chapparad Avare": {
@@ -257,7 +288,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பந்தல் அவரை",
     te: "పందిరి చిక్కుడు",
     mr: "पावटा",
-    aliases: ["chapparada avare", "chapparad avare", "avare", "chikkudu"],
+    ml: "പന്തൽ അവര",
+    aliases: ["chapparada avare", "chapparad avare", "avare", "chikkudu", "panthal avara"],
   },
   "Chennangi Dal": {
     kn: "ಚೆನ್ನಂಗಿ ಬೇಳೆ (ಮಸೂರ್)",
@@ -265,7 +297,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "மைசூர் பருப்பு",
     te: "ఎర్ర కందిపప్పు",
     mr: "मसूर डाळ",
-    aliases: ["chennangi", "masoor dal", "masur"],
+    ml: "മസൂർ പരിപ്പ്",
+    aliases: ["chennangi", "masoor dal", "masur", "masoor parippu"],
   },
   "Chikoos(Sapota)": {
     kn: "ಸಪೋಟ (ಚಿಕ್ಕು)",
@@ -273,6 +306,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "சப்போட்டா",
     te: "సపోటా",
     mr: "चिकू",
+    ml: "സപ്പോട്ട",
     aliases: ["sapota", "chikoo", "chiku"],
   },
   "Chili Red": {
@@ -281,7 +315,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "சிவப்பு மிளகாய்",
     te: "ఎండు మిర్చి",
     mr: "लाल मिरची",
-    aliases: ["kempu menasu", "lal mirch", "red chilli", "byadgi"],
+    ml: "ചുവന്ന മുളക്",
+    aliases: ["kempu menasu", "lal mirch", "red chilli", "byadgi", "chuvanna mulaku", "vattal mulaku"],
   },
   "Chilly Capsicum": {
     kn: "ಮೆಣಸಿನಕಾಯಿ ಕ್ಯಾಪ್ಸಿಕಂ",
@@ -289,6 +324,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "மிளகாய் குடைமிளகாய்",
     te: "మిర్చి క్యాప్సికం",
     mr: "मिरची ढोबळी",
+    ml: "എരിവുള്ള കാപ്സിക്കം",
     aliases: ["chilly capsicum", "bhavnagri", "bhatji mirchi"],
   },
   "Chrysanthemum(Loose)": {
@@ -297,7 +333,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "சாமந்திப் பூ",
     te: "చామంతి పువ్వు",
     mr: "शेवंती",
-    aliases: ["sevanthige", "shevanti", "chamanti", "samanthi"],
+    ml: "ജമന്തി പൂവ്",
+    aliases: ["sevanthige", "shevanti", "chamanti", "samanthi", "jamanthi"],
   },
   Coconut: {
     kn: "ತೆಂಗಿನಕಾಯಿ (ಕಾಯಿ)",
@@ -305,7 +342,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "தேங்காய்",
     te: "కొబ్బరికాయ",
     mr: "नारळ",
-    aliases: ["tenginakayi", "kobbari", "nariyal", "naral", "thengai"],
+    ml: "തേങ്ങ",
+    aliases: ["tenginakayi", "kobbari", "nariyal", "naral", "thengai", "thenga", "nalikeram"],
   },
   Copra: {
     kn: "ಕೊಬ್ಬರಿ",
@@ -313,7 +351,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "கொப்பரை",
     te: "ఎండు కొబ్బరి",
     mr: "खोबरे",
-    aliases: ["kobbari", "khopra", "khobre", "copra"],
+    ml: "കൊപ്ര",
+    aliases: ["kobbari", "khopra", "khobre", "copra", "kopra", "koppra"],
   },
   "Coriander(Leaves)": {
     kn: "ಕೊತ್ತಂಬರಿ ಸೊಪ್ಪು",
@@ -321,7 +360,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "கொத்தமல்லி",
     te: "కొత్తిమీర",
     mr: "कोथिंबीर",
-    aliases: ["kothambari", "dhaniya", "kothimbir", "kothamalli", "kothimeera"],
+    ml: "മല്ലിയില",
+    aliases: ["kothambari", "dhaniya", "kothimbir", "kothamalli", "kothimeera", "malliyila"],
   },
   "Corriander seed": {
     kn: "ಕೊತ್ತಂಬರಿ ಬೀಜ (ಧನಿಯಾ)",
@@ -329,7 +369,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "மல்லி விதை",
     te: "ధనియాలు",
     mr: "धणे",
-    aliases: ["dhaniya", "dhane", "dhaniyalu", "coriander seed"],
+    ml: "മല്ലി",
+    aliases: ["dhaniya", "dhane", "dhaniyalu", "coriander seed", "malli", "kothamalli"],
   },
   Cotton: {
     kn: "ಹತ್ತಿ",
@@ -337,6 +378,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பருத்தி",
     te: "పత్తి",
     mr: "कापूस",
+    ml: "പരുത്തി",
     aliases: ["hatti", "kapas", "kapus", "patti", "paruthi"],
   },
   "Cotton Seed": {
@@ -345,7 +387,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பருத்தி விதை",
     te: "పత్తి గింజలు",
     mr: "सरकी",
-    aliases: ["hatti beeja", "binaula", "sarki", "cotton seed"],
+    ml: "പരുത്തിക്കുരു",
+    aliases: ["hatti beeja", "binaula", "sarki", "cotton seed", "paruthikkuru"],
   },
   "Cowpea(Lobia/Karamani)": {
     kn: "ಅಲಸಂದೆ (ಲೋಬಿಯಾ)",
@@ -353,7 +396,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "காராமணி",
     te: "బొబ్బర్లు",
     mr: "चवळी",
-    aliases: ["alasande", "lobia", "karamani", "bobbarlu", "chavali"],
+    ml: "വൻപയർ",
+    aliases: ["alasande", "lobia", "karamani", "bobbarlu", "chavali", "vanpayar"],
   },
   "Cowpea(Veg)": {
     kn: "ಅಲಸಂದೆ ಕಾಯಿ (ತರುಕಾರಿ)",
@@ -361,7 +405,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "காராமணி காய்",
     te: "బొబ్బర కాయ",
     mr: "चवळी शेंग",
-    aliases: ["alasande kayi", "lobia veg", "cowpea veg"],
+    ml: "പച്ചപ്പയർ",
+    aliases: ["alasande kayi", "lobia veg", "cowpea veg", "pachapayar", "payar"],
   },
   "Cucumbar(Kheera)": {
     kn: "ಸೌತೆಕಾಯಿ",
@@ -369,7 +414,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "வெள்ளரிக்காய்",
     te: "దోసకాయ",
     mr: "काकडी",
-    aliases: ["southekayi", "kheera", "kakdi", "dosakaya", "vellarikkai", "cucumber"],
+    ml: "വെള്ളരിക്ക",
+    aliases: ["southekayi", "kheera", "kakdi", "dosakaya", "vellarikkai", "cucumber", "vellarikka", "kakkiri"],
   },
   "Cummin Seed(Jeera)": {
     kn: "ಜೀರಿಗೆ",
@@ -377,7 +423,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "சீரகம்",
     te: "జీలకర్ర",
     mr: "जिरे",
-    aliases: ["jeerige", "jeera", "jire", "seeragam", "jeelakarra"],
+    ml: "ജീരകം",
+    aliases: ["jeerige", "jeera", "jire", "seeragam", "jeelakarra", "jeerakam"],
   },
   Drumstick: {
     kn: "ನುಗ್ಗೆಕಾಯಿ",
@@ -385,7 +432,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "முருங்கைக்காய்",
     te: "మునగకాయ",
     mr: "शेवगा शेंग",
-    aliases: ["nuggekayi", "sahjan", "shevga", "murungakkai", "munagakaya", "moringa"],
+    ml: "മുരിങ്ങയ്ക്ക",
+    aliases: ["nuggekayi", "sahjan", "shevga", "murungakkai", "munagakaya", "moringa", "muringakka", "muringakkaya"],
   },
   "Dry Chillies": {
     kn: "ಒಣ ಮೆಣಸಿನಕಾಯಿ",
@@ -393,7 +441,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "வரமிளகாய்",
     te: "ఎండు మిరప",
     mr: "सुकलेली मिरची",
-    aliases: ["ona menasinakayi", "byadgi", "guntur", "sukhi mirch"],
+    ml: "വറ്റൽ മുളക്",
+    aliases: ["ona menasinakayi", "byadgi", "guntur", "sukhi mirch", "vattal mulaku", "unakka mulaku"],
   },
   "Dry Grapes": {
     kn: "ಒಣ ದ್ರಾಕ್ಷಿ",
@@ -401,7 +450,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "உலர் திராட்சை",
     te: "ఎండు ద్రాక్ష",
     mr: "मनुका",
-    aliases: ["ona drakshi", "kishmish", "manuka", "raisins"],
+    ml: "ഉണക്കമുന്തിരി",
+    aliases: ["ona drakshi", "kishmish", "manuka", "raisins", "unakkamunthiri"],
   },
   "Duster Beans": {
     kn: "ಗೋರಿಕಾಯಿ",
@@ -409,7 +459,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "கொத்தவரங்காய்",
     te: "గోరుచిక్కుడు",
     mr: "गवार",
-    aliases: ["gorikayi", "gawar", "gavar", "cluster beans", "goruchikkudu"],
+    ml: "കൊത്തവര",
+    aliases: ["gorikayi", "gawar", "gavar", "cluster beans", "goruchikkudu", "kothavara", "kothavaranga"],
   },
   "Elephant Yam(Suran)/Amorphophallus": {
     kn: "ಸುವರ್ಣಗೆಡ್ಡೆ",
@@ -417,7 +468,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "சேனைக்கிழங்கு",
     te: "కందగడ్డ",
     mr: "सुरण",
-    aliases: ["suvarna gedde", "suran", "jimikand", "kanda", "yam"],
+    ml: "ചേന",
+    aliases: ["suvarna gedde", "suran", "jimikand", "kanda", "yam", "chena"],
   },
   "Foxtail Millet(Navane)": {
     kn: "ನವಣೆ",
@@ -425,7 +477,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "தினை",
     te: "కొర్రలు",
     mr: "राळा (कांग)",
-    aliases: ["navane", "kangni", "thinai", "korralu", "rala"],
+    ml: "തിന",
+    aliases: ["navane", "kangni", "thinai", "korralu", "rala", "thina"],
   },
   Garlic: {
     kn: "ಬೆಳ್ಳುಳ್ಳಿ",
@@ -433,7 +486,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பூண்டு",
     te: "వెల్లుల్లి",
     mr: "लसूण",
-    aliases: ["bellulli", "lahsun", "lasun", "poondu", "vellulli"],
+    ml: "വെളുത്തുള്ളി",
+    aliases: ["bellulli", "lahsun", "lasun", "poondu", "vellulli", "veluthulli"],
   },
   "Ginger(Dry)": {
     kn: "ಒಣ ಶುಂಠಿ",
@@ -441,7 +495,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "சுக்கு",
     te: "సొంఠి",
     mr: "सुंठ",
-    aliases: ["ona shunti", "sonth", "sunth", "sukku", "sonti"],
+    ml: "ചുക്ക്",
+    aliases: ["ona shunti", "sonth", "sunth", "sukku", "sonti", "chukku"],
   },
   "Ginger(Green)": {
     kn: "ಹಸಿ ಶುಂಠಿ",
@@ -449,6 +504,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "இஞ்சி",
     te: "అల్లం",
     mr: "आले",
+    ml: "ഇഞ്ചി",
     aliases: ["shunti", "hasi shunti", "adrak", "allam", "ale", "inji"],
   },
   Grapes: {
@@ -457,7 +513,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "திராட்சை",
     te: "ద్రాక్ష",
     mr: "द्राक्षे",
-    aliases: ["drakshi", "angoor", "drakshe", "thratchai"],
+    ml: "മുന്തിരി",
+    aliases: ["drakshi", "angoor", "drakshe", "thratchai", "munthiri"],
   },
   "Green Avare(W)": {
     kn: "ಹಸಿ ಅವರೆಕಾಯಿ",
@@ -465,7 +522,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பச்சை அவரை",
     te: "పచ్చి చిక్కుడు",
     mr: "हिरवा पावटा",
-    aliases: ["avarekayi", "avare", "hasi avare", "pavta"],
+    ml: "പച്ച അവര",
+    aliases: ["avarekayi", "avare", "hasi avare", "pavta", "pacha avara"],
   },
   "Green Chilli": {
     kn: "ಹಸಿ ಮೆಣಸಿನಕಾಯಿ",
@@ -473,7 +531,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பச்சை மிளகாய்",
     te: "పచ్చిమిర్చి",
     mr: "हिरवी मिरची",
-    aliases: ["hasi menasu", "hari mirch", "mirchi", "pachimirchi"],
+    ml: "പച്ചമുളക്",
+    aliases: ["hasi menasu", "hari mirch", "mirchi", "pachimirchi", "pachamulaku", "mulaku"],
   },
   "Green Gram Dal(Moong Dal)": {
     kn: "ಹೆಸರು ಬೇಳೆ",
@@ -481,7 +540,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பாசிப்பருப்பு",
     te: "పెసరపప్పు",
     mr: "मूग डाळ",
-    aliases: ["hesaru bele", "moong dal", "mug dal", "pesarapappu"],
+    ml: "ചെറുപയർ പരിപ്പ്",
+    aliases: ["hesaru bele", "moong dal", "mug dal", "pesarapappu", "cherupayar parippu"],
   },
   "Green Gram(Moong)(Whole)": {
     kn: "ಹೆಸರು ಕಾಳು",
@@ -489,7 +549,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பச்சைப் பயறு",
     te: "పెసలు",
     mr: "हिरवे मूग",
-    aliases: ["hesaru kalu", "moong", "mug", "pesalu"],
+    ml: "ചെറുപയർ",
+    aliases: ["hesaru kalu", "moong", "mug", "pesalu", "cherupayar"],
   },
   "Green Peas": {
     kn: "ಹಸಿ ಬಟಾಣಿ",
@@ -497,7 +558,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பச்சை பட்டாணி",
     te: "పచ్చి బఠానీ",
     mr: "हिरवा वाटाणा",
-    aliases: ["batani", "matar", "watana", "peas"],
+    ml: "പച്ചപ്പട്ടാണി",
+    aliases: ["batani", "matar", "watana", "peas", "pachappattani", "pattani"],
   },
   "Ground Nut Seed": {
     kn: "ಶೇಂಗಾ ಬೀಜ (ಕಡಲೆಕಾಯಿ ಬೀಜ)",
@@ -505,7 +567,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "நிலக்கடலை விதை",
     te: "వేరుశనగ గింజలు",
     mr: "शेंगदाणा",
-    aliases: ["shenga beeja", "shengdana", "moongphali dana"],
+    ml: "നിലക്കടല പരിപ്പ്",
+    aliases: ["shenga beeja", "shengdana", "moongphali dana", "nilakkadala parippu", "kappalandi"],
   },
   Groundnut: {
     kn: "ಶೇಂಗಾ (ಕಡಲೆಕಾಯಿ)",
@@ -513,7 +576,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "நிலக்கடலை",
     te: "వేరుశనగ",
     mr: "भुईमूग",
-    aliases: ["shenga", "kadalekayi", "moongphali", "bhuimug", "verusenaga", "peanut"],
+    ml: "നിലക്കടല",
+    aliases: ["shenga", "kadalekayi", "moongphali", "bhuimug", "verusenaga", "peanut", "nilakkadala", "kappalandi"],
   },
   Guava: {
     kn: "ಸೀಬೆಹಣ್ಣು (ಪೇರಲ)",
@@ -521,7 +585,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "கொய்யா",
     te: "జామపండు",
     mr: "पेरू",
-    aliases: ["seebehannu", "perala", "amrood", "peru", "koyya", "jama"],
+    ml: "പേരയ്ക്ക",
+    aliases: ["seebehannu", "perala", "amrood", "peru", "koyya", "jama", "perakka"],
   },
   "Gur(Jaggery)": {
     kn: "ಬೆಲ್ಲ",
@@ -529,7 +594,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "வெல்லம்",
     te: "బెల్లం",
     mr: "गूळ",
-    aliases: ["bella", "gud", "gur", "gul", "vellam", "bellam"],
+    ml: "ശർക്കര",
+    aliases: ["bella", "gud", "gur", "gul", "vellam", "bellam", "sharkkara"],
   },
   Gurellu: {
     kn: "ಗುರೆಳ್ಳು (ಹುಚ್ಚೆಳ್ಳು)",
@@ -537,7 +603,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "கருப்பு எள் / பேய் எள்",
     te: "వెర్రి నువ్వులు",
     mr: "कारळे",
-    aliases: ["gurellu", "hucchellu", "karale", "niger"],
+    ml: "കറുത്ത എള്ള് (ഗുരെല്ലു)",
+    aliases: ["gurellu", "hucchellu", "karale", "niger", "karutha ellu"],
   },
   "Hippe Seed": {
     kn: "ಹಿಪ್ಪೆ ಬೀಜ",
@@ -545,7 +612,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "இலுப்பை விதை",
     te: "విప్ప గింజలు",
     mr: "मोह बिया",
-    aliases: ["hippe", "mahua", "iluppai"],
+    ml: "ഇലുപ്പക്കുരു",
+    aliases: ["hippe", "mahua", "iluppai", "iluppa"],
   },
   "Honge seed": {
     kn: "ಹೊಂಗೆ ಬೀಜ",
@@ -553,7 +621,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "புங்கன் விதை",
     te: "కానుగ విత్తనాలు",
     mr: "करंज बिया",
-    aliases: ["honge", "pongamia", "karanj", "karanja"],
+    ml: "ഉങ്ങു വിത്ത്",
+    aliases: ["honge", "pongamia", "karanj", "karanja", "ungu"],
   },
   "Jack Fruit(Ripe)": {
     kn: "ಹಲಸಿನ ಹಣ್ಣು",
@@ -561,7 +630,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பலாப்பழம்",
     te: "పనసపండు",
     mr: "फणस",
-    aliases: ["halasu", "halasina hannu", "kathal", "phanas", "pala", "panasa"],
+    ml: "ചക്കപ്പഴം",
+    aliases: ["halasu", "halasina hannu", "kathal", "phanas", "pala", "panasa", "chakka", "chakkapazham"],
   },
   "Jowar(Sorghum)": {
     kn: "ಜೋಳ",
@@ -569,6 +639,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "சோளம்",
     te: "జొన్నలు",
     mr: "ज्वारी",
+    ml: "ചോളം",
     aliases: ["jola", "jowar", "jwari", "jonna", "cholam"],
   },
   "Karbuja(Musk Melon)": {
@@ -577,6 +648,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "முலாம்பழம்",
     te: "ఖర్బూజా",
     mr: "खरबूज",
+    ml: "കസ്തൂരി മത്തൻ (ഖർബൂജ)",
     aliases: ["karbuja", "kharbuja", "kharbuj", "muskmelon"],
   },
   "Knool Khol": {
@@ -585,7 +657,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "நூல்கோல்",
     te: "నూల్‌కోల్",
     mr: "नवलकोल",
-    aliases: ["navilukosu", "knol khol", "ganth gobhi", "navalkol"],
+    ml: "നൂൽക്കോൽ",
+    aliases: ["navilukosu", "knol khol", "ganth gobhi", "navalkol", "noolkol"],
   },
   "Kulthi(Horse Gram)": {
     kn: "ಹುರುಳಿ ಕಾಳು",
@@ -593,7 +666,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "கொள்ளு",
     te: "ఉలవలు",
     mr: "कुळीथ (हुलगा)",
-    aliases: ["huruli", "kulthi", "kollu", "ulavalu", "hulga", "horsegram"],
+    ml: "മുതിര",
+    aliases: ["huruli", "kulthi", "kollu", "ulavalu", "hulga", "horsegram", "muthira"],
   },
   "Ladies Finger": {
     kn: "ಬೆಂಡೆಕಾಯಿ",
@@ -601,7 +675,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "வெண்டைக்காய்",
     te: "బెండకాయ",
     mr: "भेंडी",
-    aliases: ["bendekai", "bendekayi", "bhindi", "bhendi", "okra", "vendaikkai"],
+    ml: "വെണ്ടയ്ക്ക",
+    aliases: ["bendekai", "bendekayi", "bhindi", "bhendi", "okra", "vendaikkai", "vendakka"],
   },
   "Leafy Vegetable": {
     kn: "ಸೊಪ್ಪು (ಹಸಿರು ತರಕಾರಿ)",
@@ -609,7 +684,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "கீரை வகைகள்",
     te: "ఆకుకూరలు",
     mr: "पालेभाजी",
-    aliases: ["soppu", "keerai", "saag", "palak", "palebhaji", "greens"],
+    ml: "ഇലക്കറികൾ (ചീര)",
+    aliases: ["soppu", "keerai", "saag", "palak", "palebhaji", "greens", "cheera", "ilakkari"],
   },
   Lime: {
     kn: "ನಿಂಬೆಹಣ್ಣು",
@@ -617,7 +693,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "எலுமிச்சை",
     te: "నిమ్మకాయ",
     mr: "लिंबू",
-    aliases: ["nimbe", "nimbehannu", "nimbu", "limbu", "lemon", "elumichai"],
+    ml: "നാരങ്ങ",
+    aliases: ["nimbe", "nimbehannu", "nimbu", "limbu", "lemon", "elumichai", "naranga", "cherunaranga"],
   },
   Linseed: {
     kn: "ಅಗಸೆ ಬೀಜ",
@@ -625,7 +702,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "ஆளி விதை",
     te: "అవిసె గింజలు",
     mr: "जवस",
-    aliases: ["agase", "alsi", "jawas", "flaxseed"],
+    ml: "ചണവിത്ത്",
+    aliases: ["agase", "alsi", "jawas", "flaxseed", "chanavithu"],
   },
   Lint: {
     kn: "ಹತ್ತಿ ನಾರು (ಲಿಂಟ್)",
@@ -633,6 +711,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பஞ்சு",
     te: "దూది",
     mr: "रुई",
+    ml: "പരുത്തി നൂൽ",
     aliases: ["lint", "rui", "cotton lint"],
   },
   Maize: {
@@ -641,7 +720,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "மக்காச்சோளம்",
     te: "మొక్కజొన్న",
     mr: "मका",
-    aliases: ["mekkejola", "makka", "maka", "corn", "mokkajonna"],
+    ml: "ചോളം (മക്കച്ചോളം)",
+    aliases: ["mekkejola", "makka", "maka", "corn", "mokkajonna", "makkacholam"],
   },
   Mango: {
     kn: "ಮಾವಿನಹಣ್ಣು",
@@ -649,7 +729,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "மாம்பழம்",
     te: "మామిడిపండు",
     mr: "आंबा",
-    aliases: ["mavu", "mavina hannu", "aam", "amba", "mamidi", "mambazham"],
+    ml: "മാങ്ങ",
+    aliases: ["mavu", "mavina hannu", "aam", "amba", "mamidi", "mambazham", "manga"],
   },
   "Mango(Raw-Ripe)": {
     kn: "ಮಾವಿನಕಾಯಿ",
@@ -657,7 +738,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "மாங்காய்",
     te: "మామిడికాయ",
     mr: "कैरी",
-    aliases: ["mavinakayi", "kairi", "raw mango", "mangai"],
+    ml: "പച്ച മാങ്ങ",
+    aliases: ["mavinakayi", "kairi", "raw mango", "mangai", "pacha manga"],
   },
   "Marigold(Calcutta)": {
     kn: "ಚೆಂಡು ಹೂವು",
@@ -665,7 +747,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "செண்டுமல்லி",
     te: "బంతి పువ్వు",
     mr: "झेंडू",
-    aliases: ["chendu hoovu", "genda", "zhendu", "banti", "marigold"],
+    ml: "ചെണ്ടുമല്ലി",
+    aliases: ["chendu hoovu", "genda", "zhendu", "banti", "marigold", "chendumalli"],
   },
   Mataki: {
     kn: "ಮಡಿಕೆ ಕಾಳು (ಮಟಕಿ)",
@@ -673,6 +756,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "தட்டைப்பயறு / நரிப்பயறு",
     te: "మినుము / మట్కి",
     mr: "मटकी",
+    ml: "മട്കി പയർ",
     aliases: ["matki", "moth", "madike kalu"],
   },
   "Methi Seeds": {
@@ -681,7 +765,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "வெந்தயம்",
     te: "మెంతులు",
     mr: "मेथी दाणे",
-    aliases: ["menthya", "methi", "vendhayam", "menthulu"],
+    ml: "ഉലുവ",
+    aliases: ["menthya", "methi", "vendhayam", "menthulu", "uluva"],
   },
   Millets: {
     kn: "ಸಿರಿಧಾನ್ಯಗಳು",
@@ -689,7 +774,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "சிறுதானியங்கள்",
     te: "చిరుధాన్యాలు",
     mr: "तृणधान्य",
-    aliases: ["siridhanya", "millets", "shri anna"],
+    ml: "ചെറുധാന്യങ്ങൾ",
+    aliases: ["siridhanya", "millets", "shri anna", "cherudhanyangal"],
   },
   "Mousambi(Sweet Lime)": {
     kn: "ಮೂಸಂಬಿ",
@@ -697,7 +783,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "சாத்துக்குடி",
     te: "బత్తాయి",
     mr: "मोसंबी",
-    aliases: ["moosambi", "mosambi", "sathukudi", "batayi", "sweet lime"],
+    ml: "മുസംബി",
+    aliases: ["moosambi", "mosambi", "sathukudi", "batayi", "sweet lime", "musambi"],
   },
   Mustard: {
     kn: "ಸಾಸಿವೆ",
@@ -705,7 +792,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "கடுகு",
     te: "ఆవాలు",
     mr: "मोहरी",
-    aliases: ["sasive", "sarson", "rai", "mohari", "kadugu", "avalu"],
+    ml: "കടുക്",
+    aliases: ["sasive", "sarson", "rai", "mohari", "kadugu", "avalu", "kaduku"],
   },
   "Neem Seed": {
     kn: "ಬೇವಿನ ಬೀಜ",
@@ -713,7 +801,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "வேப்ப விதை",
     te: "వేప గింజలు",
     mr: "कडुनिंब बिया",
-    aliases: ["bevina beeja", "neem", "nimboli"],
+    ml: "വേപ്പിൻ കുരു",
+    aliases: ["bevina beeja", "neem", "nimboli", "veppinkuru"],
   },
   "Niger Seed(Ramtil)": {
     kn: "ಹುಚ್ಚೆಳ್ಳು",
@@ -721,6 +810,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பேயெள்",
     te: "వెర్రి నువ్వులు",
     mr: "कारळे",
+    ml: "നൈജർ എള്ള്",
     aliases: ["hucchellu", "ramtil", "karale"],
   },
   Onion: {
@@ -729,7 +819,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "வெங்காயம்",
     te: "ఉల్లిపాయ",
     mr: "कांदा",
-    aliases: ["eerulli", "irulli", "pyaz", "pyaaz", "kanda", "vengayam", "ullipaya"],
+    ml: "സവാള / ഉള്ളി",
+    aliases: ["eerulli", "irulli", "pyaz", "pyaaz", "kanda", "vengayam", "ullipaya", "savaala", "savala", "ulli", "chuvannulli"],
   },
   Orange: {
     kn: "ಕಿತ್ತಳೆ ಹಣ್ಣು",
@@ -737,6 +828,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "ஆரஞ்சு",
     te: "కమలాపండు",
     mr: "संत्रे",
+    ml: "ഓറഞ്ച്",
     aliases: ["kittale", "santra", "santre", "kamala"],
   },
   "Paddy(Common)": {
@@ -745,7 +837,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "நெல்",
     te: "వరి (ధాన్యం)",
     mr: "भात (धान)",
-    aliases: ["bhatta", "dhan", "dhaan", "bhat", "nel", "vari", "paddy"],
+    ml: "നെല്ല്",
+    aliases: ["bhatta", "dhan", "dhaan", "bhat", "nel", "vari", "paddy", "nellu"],
   },
   Papaya: {
     kn: "ಪಪ್ಪಾಯಿ",
@@ -753,7 +846,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பப்பாளி",
     te: "బొప్పాయి",
     mr: "पपई",
-    aliases: ["pappayi", "papita", "papai", "boppayi", "pappali"],
+    ml: "പപ്പായ",
+    aliases: ["pappayi", "papita", "papai", "boppayi", "pappali", "pappaya", "kappalanga", "omakkaya"],
   },
   "Peas Wet": {
     kn: "ಹಸಿ ಬಟಾಣಿ",
@@ -761,6 +855,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பச்சை பட்டாணி",
     te: "పచ్చి బఠానీ",
     mr: "ओला वाटाणा",
+    ml: "പച്ച ഗ്രീൻപീസ്",
     aliases: ["hasi batani", "ola watana", "matar"],
   },
   Pineapple: {
@@ -769,7 +864,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "அன்னாசி",
     te: "అనాసపండు",
     mr: "अननस",
-    aliases: ["ananas", "annasi", "pineapple"],
+    ml: "കൈതച്ചക്ക",
+    aliases: ["ananas", "annasi", "pineapple", "kaithachakka"],
   },
   Pomegranate: {
     kn: "ದಾಳಿಂಬೆ",
@@ -777,7 +873,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "மாதுளை",
     te: "దానిమ్మ",
     mr: "डाळिंब",
-    aliases: ["dalimbe", "anaar", "anar", "dalimb", "danimma", "madhulai"],
+    ml: "മാതളനാരങ്ങ",
+    aliases: ["dalimbe", "anaar", "anar", "dalimb", "danimma", "madhulai", "mathalanaranga", "mathalam"],
   },
   Potato: {
     kn: "ಆಲೂಗಡ್ಡೆ",
@@ -785,7 +882,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "உருளைக்கிழங்கு",
     te: "బంగాళదుంప",
     mr: "बटाटा",
-    aliases: ["alugadde", "aalugadde", "aloo", "allu", "batata", "urulai"],
+    ml: "ഉരുളക്കിഴങ്ങ്",
+    aliases: ["alugadde", "aalugadde", "aloo", "allu", "batata", "urulai", "urulakkizhangu", "urula kizhangu"],
   },
   Raddish: {
     kn: "ಮೂಲಂಗಿ",
@@ -793,7 +891,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "முள்ளங்கி",
     te: "ముల్లంగి",
     mr: "मुळा",
-    aliases: ["moolangi", "mulangi", "mooli", "mula", "radish"],
+    ml: "മുള്ളങ്കി",
+    aliases: ["moolangi", "mulangi", "mooli", "mula", "radish", "mullangi"],
   },
   "Ragi(Finger Millet)": {
     kn: "ರಾಗಿ",
@@ -801,7 +900,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "கேழ்வரகு (ராகி)",
     te: "రాగులు",
     mr: "नाचणी (रागी)",
-    aliases: ["ragi", "raagi", "nachni", "kelvaragu", "mandua", "ragulu"],
+    ml: "റാഗി (മുത്താറി)",
+    aliases: ["ragi", "raagi", "nachni", "kelvaragu", "mandua", "ragulu", "muthaari"],
   },
   "Red gram split/Arhar dal/Tur dal": {
     kn: "ತೊಗರಿ ಬೇಳೆ",
@@ -809,7 +909,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "துவரம் பருப்பு",
     te: "కందిపప్పు",
     mr: "तूर डाळ",
-    aliases: ["togari bele", "thogari", "tur dal", "toor dal", "arhar dal", "kandipappu"],
+    ml: "തുവര പരിപ്പ്",
+    aliases: ["togari bele", "thogari", "tur dal", "toor dal", "arhar dal", "kandipappu", "thuvara parippu"],
   },
   "Red gram/Arhar/Tur(whole)": {
     kn: "ತೊಗರಿ ಕಾಳು",
@@ -817,7 +918,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "துவரை",
     te: "కందులు",
     mr: "तूर",
-    aliases: ["togari", "thogari", "tur", "toor", "arhar", "kandulu"],
+    ml: "തുവര",
+    aliases: ["togari", "thogari", "tur", "toor", "arhar", "kandulu", "thuvara"],
   },
   Rice: {
     kn: "ಅಕ್ಕಿ",
@@ -825,7 +927,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "அரிசி",
     te: "బియ్యం",
     mr: "तांदूळ",
-    aliases: ["akki", "chawal", "tandul", "arisi", "biyyam"],
+    ml: "അരി",
+    aliases: ["akki", "chawal", "tandul", "arisi", "biyyam", "ari"],
   },
   "Ridgeguard(Tori)": {
     kn: "ಹೀರೆಕಾಯಿ",
@@ -833,7 +936,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பீர்க்கங்காய்",
     te: "బీరకాయ",
     mr: "दोडका",
-    aliases: ["heerekayi", "turai", "tori", "dodka", "beerakaya", "peerkangai"],
+    ml: "പീച്ചിങ്ങ",
+    aliases: ["heerekayi", "turai", "tori", "dodka", "beerakaya", "peerkangai", "peechinga"],
   },
   "Rose(Loose))": {
     kn: "ಗುಲಾಬಿ ಹೂವು",
@@ -841,7 +945,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "ரோஜா பூ",
     te: "గులాబీ పువ్వు",
     mr: "गुलाब",
-    aliases: ["gulabi", "gulab", "roja", "rose"],
+    ml: "റോസാപ്പൂവ്",
+    aliases: ["gulabi", "gulab", "roja", "rose", "rosappoovu"],
   },
   Safflower: {
     kn: "ಕುಸುಬೆ",
@@ -849,6 +954,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "செந்தூரகம்",
     te: "కుసుమలు",
     mr: "करडई",
+    ml: "കുസുംബ",
     aliases: ["kusube", "kusum", "kardai", "safflower"],
   },
   Sajje: {
@@ -857,7 +963,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "கம்பு",
     te: "సజ్జలు",
     mr: "बाजरी",
-    aliases: ["sajje", "bajra", "bajri", "kambu"],
+    ml: "കമ്പം (സജ്ജെ)",
+    aliases: ["sajje", "bajra", "bajri", "kambu", "kambam"],
   },
   "Same/Savi": {
     kn: "ಸಾಮೆ",
@@ -865,7 +972,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "சாமை",
     te: "సామలు",
     mr: "वरी (सावा)",
-    aliases: ["same", "saame", "savi", "samai", "samalu", "little millet"],
+    ml: "ചാമ",
+    aliases: ["same", "saame", "savi", "samai", "samalu", "little millet", "chama", "chaama"],
   },
   Seemebadnekai: {
     kn: "ಸೀಮೆ ಬದನೆಕಾಯಿ",
@@ -873,7 +981,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "சௌசௌ (மேரக்காய்)",
     te: "సీమ వంకాయ (చౌచౌ)",
     mr: "सिमला वांगे",
-    aliases: ["seemebadnekai", "chow chow", "chayote", "seemebadanekai"],
+    ml: "ചൗചൗ (സീമ വഴുതന)",
+    aliases: ["seemebadnekai", "chow chow", "chayote", "seemebadanekai", "chowchow"],
   },
   Seetapal: {
     kn: "ಸೀತಾಫಲ",
@@ -881,7 +990,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "சீதாப்பழம்",
     te: "సీతాఫలం",
     mr: "सीताफळ",
-    aliases: ["seetaphal", "sitaphal", "sharifa", "custard apple"],
+    ml: "ആത്തച്ചക്ക (സീതപ്പഴം)",
+    aliases: ["seetaphal", "sitaphal", "sharifa", "custard apple", "aathachakka", "seethapazham"],
   },
   "Sesamum(Sesame,Gingelly,Til)": {
     kn: "ಎಳ್ಳು",
@@ -889,6 +999,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "எள்",
     te: "నువ్వులు",
     mr: "तीळ",
+    ml: "എള്ള്",
     aliases: ["ellu", "til", "teel", "nuvvulu", "sesame"],
   },
   Snakeguard: {
@@ -897,7 +1008,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "புடலங்காய்",
     te: "పొట్లకాయ",
     mr: "पडवळ",
-    aliases: ["padavalakayi", "chichinda", "padval", "potlakaya", "pudalangai"],
+    ml: "പടവലങ്ങ",
+    aliases: ["padavalakayi", "chichinda", "padval", "potlakaya", "pudalangai", "padavalanga"],
   },
   "Soapnut(Antawala/Retha)": {
     kn: "ಅಂಟುವಾಳ ಕಾಯಿ",
@@ -905,6 +1017,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பூந்திக்கொட்டை",
     te: "కుంకుడు",
     mr: "रिठा",
+    ml: "സോപ്പ് നട്ട്",
     aliases: ["antawala", "reetha", "ritha", "soapnut"],
   },
   Soyabean: {
@@ -913,6 +1026,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "சோயாபீன்",
     te: "సోయాబీన్",
     mr: "सोयाबीन",
+    ml: "സോയാബീൻ",
     aliases: ["soyabean", "soybean", "soya"],
   },
   "Sunflower/Sunflower Seed": {
@@ -921,7 +1035,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "சூரியகாந்தி விதை",
     te: "పొద్దుతిరుగుడు గింజలు",
     mr: "सूर्यफूल बिया",
-    aliases: ["suryakanthi", "surajmukhi", "suryaphool", "sunflower"],
+    ml: "സൂര്യകാന്തി വിത്ത്",
+    aliases: ["suryakanthi", "surajmukhi", "suryaphool", "sunflower", "sooryakanthi"],
   },
   "Suvarna Gadde": {
     kn: "ಸುವರ್ಣಗೆಡ್ಡೆ",
@@ -929,7 +1044,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "சேனைக்கிழங்கு",
     te: "కంద",
     mr: "सुरण",
-    aliases: ["suvarna gadde", "suran", "yam"],
+    ml: "ചേന (സുവർണ്ണ ഗഡ്ഡെ)",
+    aliases: ["suvarna gadde", "suran", "yam", "chena"],
   },
   "Sweet Potato": {
     kn: "ಗೆಣಸು",
@@ -937,7 +1053,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "சர்க்கரைவள்ளிக் கிழங்கு",
     te: "చిలగడదుంప",
     mr: "रताळे",
-    aliases: ["genasu", "shakarkand", "ratale", "chilagadadumpa"],
+    ml: "മധുരക്കിഴങ്ങ്",
+    aliases: ["genasu", "shakarkand", "ratale", "chilagadadumpa", "madhurakkizhangu", "chenikkizhangu"],
   },
   "Sweet Pumpkin": {
     kn: "ಸಿಹಿ ಕುಂಬಳಕಾಯಿ",
@@ -945,7 +1062,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "மஞ்சள் பூசணி",
     te: "తీపి గుమ్మడి",
     mr: "लाल भोपळा",
-    aliases: ["sihi kumbalakayi", "kaddu", "bhopla", "gummadi", "pumpkin"],
+    ml: "മത്തങ്ങ",
+    aliases: ["sihi kumbalakayi", "kaddu", "bhopla", "gummadi", "pumpkin", "mathanga", "matthanga"],
   },
   "Tamarind Fruit": {
     kn: "ಹುಣಸೆಹಣ್ಣು",
@@ -953,7 +1071,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "புளி",
     te: "చింతపండు",
     mr: "चिंच",
-    aliases: ["hunase", "hunasehannu", "imli", "chinch", "puli", "chintapandu"],
+    ml: "വാളൻപുളി",
+    aliases: ["hunase", "hunasehannu", "imli", "chinch", "puli", "chintapandu", "valanpuli"],
   },
   "Tamarind Seed": {
     kn: "ಹುಣಸೆ ಬೀಜ",
@@ -961,7 +1080,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "புளியங்கொட்டை",
     te: "చింత గింజలు",
     mr: "चिंचोके",
-    aliases: ["hunase beeja", "imli seed", "chinchoke"],
+    ml: "പുളിങ്കുരു",
+    aliases: ["hunase beeja", "imli seed", "chinchoke", "pulinkuru"],
   },
   "Tender Coconut": {
     kn: "ಎಳನೀರು",
@@ -969,7 +1089,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "இளநீர்",
     te: "కొబ్బరి బోండాం",
     mr: "शहाळे",
-    aliases: ["elaneeru", "elaneer", "ilaniir", "shahale", "dab", "tender coconut"],
+    ml: "കരിക്ക് (ഇളനീർ)",
+    aliases: ["elaneeru", "elaneer", "ilaniir", "shahale", "dab", "tender coconut", "karikku"],
   },
   Thogrikai: {
     kn: "ತೊಗರಿಕಾಯಿ (ಹಸಿ)",
@@ -977,7 +1098,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "பச்சை துவரை",
     te: "పచ్చి కందులు",
     mr: "ओली तूर शेंग",
-    aliases: ["thogrikai", "togarikayi", "green tur", "hara tur"],
+    ml: "പച്ച തുവര",
+    aliases: ["thogrikai", "togarikayi", "green tur", "hara tur", "pacha thuvara"],
   },
   Thondekai: {
     kn: "ತೊಂಡೆಕಾಯಿ",
@@ -985,7 +1107,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "கோவைக்காய்",
     te: "దొండకాయ",
     mr: "तोंडली",
-    aliases: ["thondekai", "tondekayi", "kundru", "tindora", "tondli", "dondakaya", "ivy gourd"],
+    ml: "കോവയ്ക്ക",
+    aliases: ["thondekai", "tondekayi", "kundru", "tindora", "tondli", "dondakaya", "ivy gourd", "kovakka"],
   },
   Tomato: {
     kn: "ಟೊಮೆಟೊ",
@@ -993,6 +1116,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "தக்காளி",
     te: "టమోటా",
     mr: "टोमॅटो",
+    ml: "തക്കാളി",
     aliases: ["tamatar", "tamato", "thakkali", "tomato"],
   },
   Turmeric: {
@@ -1001,6 +1125,7 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "மஞ்சள்",
     te: "పసుపు",
     mr: "हळद",
+    ml: "മഞ്ഞൾ",
     aliases: ["arishina", "haldi", "halad", "manjal", "pasupu"],
   },
   "Water Melon": {
@@ -1009,7 +1134,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "தர்பூசணி",
     te: "పుచ్చకాయ",
     mr: "कलिंगड",
-    aliases: ["kallangadi", "tarbooj", "kalingad", "watermelon"],
+    ml: "തണ്ണിമത്തൻ",
+    aliases: ["kallangadi", "tarbooj", "kalingad", "watermelon", "thannimathan", "vathakka"],
   },
   Wheat: {
     kn: "ಗೋಧಿ",
@@ -1017,7 +1143,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "கோதுமை",
     te: "గోధుమలు",
     mr: "गहू",
-    aliases: ["godhi", "gehun", "gahu", "godhumai", "godhumalu"],
+    ml: "ഗോതമ്പ്",
+    aliases: ["godhi", "gehun", "gahu", "godhumai", "godhumalu", "gothambu"],
   },
   "White Pumpkin": {
     kn: "ಬೂದು ಕುಂಬಳ (ಬಿಳಿ)",
@@ -1025,7 +1152,8 @@ export const CROP_TRANSLATIONS: Record<string, CropTranslationEntry> = {
     ta: "வெள்ளை பூசணி",
     te: "తెల్ల గుమ్మడి",
     mr: "पांढरा भोपळा",
-    aliases: ["bili kumbala", "safed petha", "white pumpkin"],
+    ml: "വെള്ള കുമ്പളങ്ങ",
+    aliases: ["bili kumbala", "safed petha", "white pumpkin", "vella kumbalanga"],
   },
 };
 
@@ -1052,7 +1180,8 @@ export function matchesCropQuery(canonicalName: string, query: string): boolean 
     entry.hi.toLowerCase().includes(q) ||
     entry.ta.toLowerCase().includes(q) ||
     entry.te.toLowerCase().includes(q) ||
-    entry.mr.toLowerCase().includes(q)
+    entry.mr.toLowerCase().includes(q) ||
+    entry.ml.toLowerCase().includes(q)
   ) {
     return true;
   }

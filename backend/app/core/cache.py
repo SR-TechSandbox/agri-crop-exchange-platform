@@ -69,6 +69,10 @@ class RedisCache:
             logger.debug("Redis DELETE failed for keys=%s: %s", keys, exc)
             return 0
 
+    def client(self) -> aioredis.Redis:
+        """Return an event-loop-bound Redis client for direct atomic commands."""
+        return self._get_client()
+
     async def close(self) -> None:
         """Close the underlying Redis connection pool if running on current loop."""
         client = self._client

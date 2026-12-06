@@ -49,17 +49,33 @@ def _filter_and_cap_buyers(
     candidates: list[NearbyBuyerOut],
     max_radius_km: int,
     max_buyers: int,
+    ensure_ondc_slots: bool = False,
 ) -> tuple[list[NearbyBuyerOut], bool]:
     """Filter buyers within max_radius_km, sort by distance ASC, cap at max_buyers.
 
     If zero buyers fall within max_radius_km, falls back to the nearest 3 buyers
     regardless of distance and sets radius_fallback_applied=True.
+    When ensure_ondc_slots=True and ONDC_SELLER_APP buyers exist within max_radius_km,
+    reserves up to 2 slots so DISTRIBUTED lots receive both Local Vendor and ONDC quotes.
     """
     sorted_all = sorted(candidates, key=lambda b: (b.distance_km, b.buyer_id))
     within_radius = [b for b in sorted_all if b.distance_km <= max_radius_km]
-    if within_radius:
-        return within_radius[:max_buyers], False
-    return sorted_all[:FALLBACK_BUYER_COUNT], True
+    if not within_radius:
+        return sorted_all[:FALLBACK_BUYER_COUNT], True
+
+    if ensure_ondc_slots and max_buyers >= 2:
+        ondc_within = [
+            b for b in within_radius if b.buyer_type == BuyerType.ONDC_SELLER_APP
+        ]
+        if ondc_within:
+            reserved_ondc = ondc_within[: min(2, max_buyers // 2)]
+            reserved_ids = {b.buyer_id for b in reserved_ondc}
+            others = [b for b in within_radius if b.buyer_id not in reserved_ids]
+            combined = reserved_ondc + others[: max_buyers - len(reserved_ondc)]
+            combined.sort(key=lambda b: (b.distance_km, b.buyer_id))
+            return combined, False
+
+    return within_radius[:max_buyers], False
 
 
 async def get_nearby_buyers_for_pincode(
@@ -115,7 +131,10 @@ async def get_nearby_buyers_for_pincode(
         apmc_enam_all, resolved_apmc_radius, resolved_apmc_max
     )
     local_ondc, local_fallback = _filter_and_cap_buyers(
-        local_ondc_all, resolved_local_radius, resolved_local_max
+        local_ondc_all,
+        resolved_local_radius,
+        resolved_local_max,
+        ensure_ondc_slots=True,
     )
 
     return NearbyBuyersResponse(
@@ -166,4 +185,9 @@ async def match_buyers_for_sell_mode(
         )
         for buyer in buyers
     ]
-    return _filter_and_cap_buyers(candidates, max_radius_km, max_buyers)
+    return _filter_and_cap_buyers(
+        candidates,
+        max_radius_km,
+        max_buyers,
+        ensure_ondc_slots=(sell_mode == SellMode.DISTRIBUTED),
+    )
