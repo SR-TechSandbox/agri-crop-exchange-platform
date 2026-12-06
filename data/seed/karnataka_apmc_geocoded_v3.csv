@@ -1,0 +1,168 @@
+state_id,district_id,district_name,market_id,market_name,apmc_address,latitude,longitude,pincode,pincode_source,match_quality,is_duplicate_coord
+16,244,Belagavi,504,Athani APMC,"Athani, Athani taluku, Belagavi, Karnataka, 591304, India",16.7270022,75.0631428,591304,forward_address,town_fallback,NO
+16,244,Belagavi,692,Bailahongal APMC,"Bailahongala, Bailahongala taluku, Belagavi, Karnataka, 591102, India",15.8164220,74.8568692,591102,forward_address,town_fallback,NO
+16,244,Belagavi,101,Belgaum APMC,"Belagavi, Belagavi taluku, Belagavi, Karnataka, 590001, India",15.8572666,74.5069343,590001,forward_address,town_fallback,NO
+16,244,Belagavi,693,Gokak APMC,"Gokak, Gokak taluku, Belagavi, Karnataka, 591307, India",16.1693033,74.8224338,591307,forward_address,town_fallback,NO
+16,244,Belagavi,694,Kudchi APMC,"Junnediya Edu Society Pu College Kudchi, SH53, Kudachi, Raybag taluk, Belagavi, Karnataka, 591311, India",16.6262255,74.8513677,591311,forward_address,town_fallback,NO
+16,244,Belagavi,695,Nandagada APMC,"Nandagada, Khanapura taluku, Belagavi, Karnataka, 591120, India",15.5766720,74.5692720,591120,forward_address,town_fallback,NO
+16,244,Belagavi,696,Nippani APMC,"Nippani, Nippani taluka, Belagavi, Karnataka, 591237, India",16.4020402,74.3842372,591237,forward_address,town_fallback,NO
+16,244,Belagavi,697,Ramdurga APMC,"584113, Devadurga taluk, Raichur, Karnataka, India",16.3203889,77.1269489,584113,india_post,pincode_fallback,NO
+16,244,Belagavi,699,Sankeshwar APMC,"Sankeshwar Bus stand, SH12, Sankeshwara, Hukkeri taluk, Belagavi, Karnataka, 591313, India",16.2591823,74.4853327,591313,forward_address,town_fallback,NO
+16,244,Belagavi,698,Soundati APMC,"Savadatti, Savadatti taluku, Belagavi, Karnataka, 591126, India",15.7671818,75.1174834,591126,forward_address,town_fallback,NO
+16,244,Belagavi,4796,Yaragatti  APMC,"Yaragatti, Hukkeri taluk, Belagavi, Karnataka, 591309, India",16.1766665,74.5919030,591309,forward_address,town_fallback,NO
+16,247,Vijayapura,3277,Indi APMC,"Indi, Indi taluku, Vijayapura, Karnataka, 586209, India",17.1744599,75.9553764,586209,forward_address,town_fallback,NO
+16,247,Vijayapura,706,Sindagi APMC,"Sindagi, Sindagi taluku, Vijayapura, Karnataka, 586128, India",16.9194778,76.2350305,586128,forward_address,town_fallback,NO
+16,247,Vijayapura,509,Talikot APMC,"586214, Talakoti Taluku, Vijayapura, Karnataka, India",16.5303614,76.2846238,586214,india_post,pincode_fallback,NO
+16,247,Vijayapura,105,Vijayapura APMC,"Vijayapura, Bijapur Taluk, Vijayapura, Karnataka, 586101, India",16.8269911,75.7175387,586101,forward_address,town_fallback,NO
+16,248,Chamarajanagar,707,Chamarajanagar APMC,"Chamarajanagar, Nanjangudu-Chamarajanagar Road, Chamarajanagara, Chamarajanagara taluk, Chamarajanagar, Karnataka, 571313, India",11.9346006,76.9328209,571313,forward_address,town_fallback,NO
+16,248,Chamarajanagar,497,Gundlupet APMC,"Gundlupet APMC, Kozhikode - Mysuru Highway, Madarahalli, Gundlupet taluk, Chamarajanagar, Karnataka, 571109, India",11.8294975,76.6771708,571109,forward_address,exact_apmc,NO
+16,248,Chamarajanagar,4714,Hanuru APMC,"Hanur, Hanur taluk, Chamarajanagar, Karnataka, 571439, India",12.0870315,77.3017969,571439,forward_address,town_fallback,NO
+16,248,Chamarajanagar,498,Kollegal APMC,"Kollegal, Kollegala taluk, Chamarajanagar, Karnataka, 571440, India",12.1560966,77.1071726,571440,forward_address,town_fallback,NO
+16,249,Chikkamagaluru,709,Chikkamagaluru APMC,"Chikkamagaluru, Chikkamagaluru taluku, Chikkamagaluru, Karnataka, 577101, India",13.3180140,75.7738743,577101,forward_address,town_fallback,NO
+16,249,Chikkamagaluru,708,Kadur APMC,"Kadur Junction, minor road, Kaduru, Kaduru taluk, Chikkamagaluru, Karnataka, 577548, India",13.5502511,76.0087022,577548,forward_address,town_fallback,NO
+16,249,Chikkamagaluru,711,Koppa APMC,"Kelagere, Koppa, Koppa taluk, Chikkamagaluru, Karnataka, 577126, India",13.5332070,75.3633986,577126,reverse_latlon,town_fallback,NO
+16,249,Chikkamagaluru,710,Mudigere APMC,"Mudigere, Mudigere taluk, Chikkamagaluru, Karnataka, 577132, India",13.1333335,75.6419184,577132,forward_address,town_fallback,NO
+16,249,Chikkamagaluru,503,Tarikere APMC,"Tarikere, Tarikere taluku, Chikkamagaluru, Karnataka, 577228, India",13.7062309,75.8183561,577228,forward_address,town_fallback,NO
+16,256,Kalaburagi,3280,Afzalpur APMC,"Afzalpur, Afzalpura taluku, Kalaburagi, Karnataka, 585301, India",17.2005764,76.3605783,585301,forward_address,town_fallback,NO
+16,256,Kalaburagi,3402,Alanda APMC,"Alanda, Alanda taluku, Kalaburagi, Karnataka, 585302, India",17.5632704,76.5678524,585302,forward_address,town_fallback,NO
+16,256,Kalaburagi,733,Chincholi APMC,"Chincholi, Chincholi taluku, Kalaburagi, Karnataka, 585307, India",17.4651990,77.4189669,585307,forward_address,town_fallback,NO
+16,256,Kalaburagi,511,Chittapur APMC,"Wadi - Chittapur Road, Chittapura, Chitapura taluku, Kalaburagi, Karnataka, 585211, India",17.1005758,77.0475887,585211,forward_address,town_fallback,NO
+16,256,Kalaburagi,3281,Jevargi APMC,"Mavanura, Jevargi taluku, Kalaburagi, Karnataka, 585310, India",17.0015018,76.6845020,585310,reverse_latlon,town_fallback,NO
+16,256,Kalaburagi,728,Kalaburagi APMC,"APMC Office, Nehru Ganj, Mehbub Nagar, Nijampura, Kalaburagi taluku, Kalaburagi, Karnataka, 585104, India",17.3504765,76.8392849,585104,forward_address,exact_apmc,NO
+16,256,Kalaburagi,731,sedam,"Sedam, Main Road, Sedam, Sedam taluku, Kalaburagi, Karnataka, 585222, India",17.1812073,77.2856943,585222,forward_address,town_fallback,NO
+16,257,Uttara Kannada,769,Haliyala APMC,"Haliyala, Onithota, Siddapura taluk, Uttara Kannada, Karnataka, 581347, India",14.4506805,74.8260301,581347,forward_address,town_fallback,NO
+16,257,Uttara Kannada,765,Honnavar APMC,"APMC Yard Honnavar, Ramatirtha, Honnavar taluku, Uttara Kannada, Karnataka, India",14.2979324,74.4522991,581334,reverse_latlon,exact_apmc,NO
+16,257,Uttara Kannada,763,Karwar APMC,"Karwar, Karwar taluk, Uttara Kannada, Karnataka, 581301, India",14.8121890,74.1323413,581301,forward_address,town_fallback,NO
+16,257,Uttara Kannada,764,Kumta APMC,"Kumta, Sirsi - Kumta Highway   ಸಿರ್ಸಿ - ಕುಮಟಾ ಹೆದ್ದಾರಿ, Manaki, Kumata taluk, Uttara Kannada, Karnataka, 581343, India",14.4372403,74.4212440,581343,forward_address,town_fallback,NO
+16,257,Uttara Kannada,770,Mundgod APMC,"Mundgod, Mundagoda taluk, Uttara Kannada, Karnataka, 581349, India",14.9715262,75.0413079,581349,forward_address,town_fallback,NO
+16,257,Uttara Kannada,766,Siddapur APMC,"Siddapur Road, Boppanalli, Mashigadde, Shirasi Taluk, Uttara Kannada, Karnataka, 581446, India",14.5637021,74.8046158,581446,forward_address,town_fallback,NO
+16,257,Uttara Kannada,768,Sirsi APMC,"Sirsi, Shirasi Taluk, Uttara Kannada, Karnataka, 581401, India",14.6192362,74.8388611,581401,forward_address,town_fallback,NO
+16,257,Uttara Kannada,767,Yellapur APMC,"Yellapura, Yallapura taluk, Uttara Kannada, Karnataka, 581359, India",14.9634438,74.7120788,581359,forward_address,town_fallback,NO
+16,260,Kodagu,741,Gonikappal APMC,"Main Road, Gonikoppal, Gonikoppalu, Ponnampete taluk, Kodagu, Karnataka, 571218, India",12.1844231,75.9253127,571218,forward_address,town_fallback,NO
+16,260,Kodagu,739,Madikeri APMC,"Madikeri, Madikeri taluku, Kodagu, Karnataka, 571201, India",12.4214900,75.7387543,571201,forward_address,town_fallback,NO
+16,260,Kodagu,740,Somvarpet APMC,"Somwarpet, Somawarpet taluk, Kodagu, Karnataka, 571236, India",12.5971883,75.8466865,571236,forward_address,town_fallback,NO
+16,262,Dakshina Kannada,720,Bantwala APMC,"Bantwal, Bantwal taluk, Dakshina Kannada, Karnataka, 574211, India",12.8953789,75.0408618,574211,forward_address,town_fallback,NO
+16,262,Dakshina Kannada,719,Belthangdi APMC,"574217, Beltangadi taluk, Dakshina Kannada, Karnataka, India",13.0061444,75.2288197,574217,india_post,pincode_fallback,NO
+16,262,Dakshina Kannada,716,Mangaluru APMC,"Mangaluru, Mangaluru taluk, Dakshina Kannada, Karnataka, 575001, India",12.8698247,74.8430125,575001,forward_address,town_fallback,NO
+16,262,Dakshina Kannada,717,Puttur APMC,"Puttur, Putturu taluk, Dakshina Kannada, Karnataka, 574201, India",12.7632858,75.2018421,574201,forward_address,town_fallback,NO
+16,262,Dakshina Kannada,718,Sulya APMC,"Sulya, Sulya taluk, Dakshina Kannada, Karnataka, 574239, India",12.5576644,75.3907575,574239,forward_address,town_fallback,NO
+16,263,Mysuru,494,Hunsur APMC,"Hunsur, Hunasuru taluk, Mysuru District, Karnataka, 571105, India",12.3035086,76.2928095,571105,forward_address,town_fallback,NO
+16,263,Mysuru,114,K.R.Nagar APMC,"Harsha Hospital, K.R.Nagar, SH117, Krishnarajanagara, Krishnarajanagara taluk, Mysuru District, Karnataka, 571602, India",12.4400222,76.3810609,571602,forward_address,town_fallback,NO
+16,263,Mysuru,115,Mysuru APMC,"Mysuru, Mysuru taluk, Mysuru District, Karnataka, 570001, India",12.3041464,76.6529521,570001,forward_address,town_fallback,NO
+16,263,Mysuru,750,Nanjangud APMC,"Nanjangud Town, Mahatma Gandhi Shatabdi Road, Nanjanagudu, Nanjanagudu taluk, Mysuru District, Karnataka, 571301, India",12.1220681,76.6843409,571301,forward_address,town_fallback,NO
+16,263,Mysuru,119,Periyapatna APMC,"Periyapatna, Piriyapattana taluk, Mysuru District, Karnataka, 571107, India",12.3372494,76.0988013,571107,forward_address,town_fallback,NO
+16,263,Mysuru,751,Santhesargur APMC,"570026, Mysuru taluk, Mysuru District, Karnataka, India",12.2854010,76.5707854,570026,india_post,pincode_fallback,NO
+16,263,Mysuru,496,T. Narasipura APMC,"Tirumakudalu Narasipura, Tirumakudalu Narasipura taluk, Mysuru District, Karnataka, 571124, India",12.2134628,76.9027763,571124,forward_address,town_fallback,NO
+16,266,Shivamogga,3274,APMC THIRTHAHALLI,"Agumbe Road, Agricultural Produce Marketing Committee Yard (APMC), Bale Bailu, Tirthahalli, Tirthahalli taluk, Shimoga, Karnataka, 577432, India",13.6834232,75.2260270,577432,forward_address,town_fallback,NO
+16,266,Shivamogga,755,Bhadravathi APMC,"Bhadravathi, Bhadravati taluk, Shimoga, Karnataka, 577301, India",13.8502075,75.7037863,577301,forward_address,town_fallback,NO
+16,266,Shivamogga,3275,Hosanagara APMC,"Hosanagara, Hosanagara taluk, Shimoga, Karnataka, 577418, India",13.9167890,75.0657952,577418,forward_address,town_fallback,NO
+16,266,Shivamogga,754,Sagar APMC,"Sagar Road, Kiadb Auto Complex, Shivamogga, Shivamogga taluk, Shimoga, Karnataka, 577201, India",13.9406130,75.5498743,577201,forward_address,town_fallback,NO
+16,266,Shivamogga,486,Shikaripura APMC,"Shikaripura, Shikaripura taluk, Shimoga, Karnataka, 577427, India",14.2639661,75.3587796,577427,forward_address,town_fallback,NO
+16,266,Shivamogga,753,Shimoga APMC,"Shivamogga, Shivamogga taluk, Shimoga, Karnataka, 577201, India",13.9326093,75.5749780,577201,forward_address,town_fallback,NO
+16,266,Shivamogga,3146,Sorabha APMC,"Sorab Road, Sagara, Sagara taluk, Shimoga, Karnataka, 577401, India",14.1748195,75.0292929,577401,forward_address,town_fallback,NO
+16,267,Tumakuru,757,Gubbi APMC,"Gubbi, Gubbi taluk, Tumakuru, Karnataka, 572216, India",13.3095743,76.9400698,572216,forward_address,town_fallback,NO
+16,267,Tumakuru,758,Huliyar APMC,"Tiptur to Huliyar road, Chamundeshwari Extension, Halkurike, Tipaturu taluk, Tumakuru, Karnataka, India",13.3351770,76.4739140,572218,india_post,town_fallback,NO
+16,267,Tumakuru,759,Kunigal APMC,"Kunigal, Kunigal taluk, Tumakuru, Karnataka, 572130, India",13.0260158,77.0222704,572130,forward_address,town_fallback,NO
+16,267,Tumakuru,760,Madhugiri APMC,"Madhugiri, Madhugiri taluk, Tumakuru, Karnataka, 572132, India",13.6601789,77.2140882,572132,forward_address,town_fallback,NO
+16,267,Tumakuru,487,Pavagada APMC,"Pavagada, Pavagada taluk, Tumakuru, Karnataka, 561202, India",14.1054491,77.2750475,561202,forward_address,town_fallback,NO
+16,267,Tumakuru,761,Sira APMC,"Sira, Sira taluk, Tumakuru, Karnataka, 572137, India",13.7409467,76.9057380,572137,forward_address,town_fallback,NO
+16,267,Tumakuru,762,Tiptur APMC,"Tiptur, Tipaturu taluk, Tumakuru, Karnataka, 572201, India",13.2585750,76.4737675,572201,forward_address,town_fallback,NO
+16,267,Tumakuru,756,Tumakuru APMC,"Tumakuru, Tumkur taluk, Tumakuru, Karnataka, 572101, India",13.3400771,77.1006208,572101,forward_address,town_fallback,NO
+16,267,Tumakuru,488,Turvekere APMC,"Turuvekere, Turuvekere taluk, Tumakuru, Karnataka, 572227, India",13.1627196,76.6680675,572227,forward_address,town_fallback,NO
+16,726,Chikkaballapur,3044,Bagepalli APMC,"Bagepalli, Bagepalli taluk, Chikkaballapura, Karnataka, 561207, India",13.7836611,77.7972379,561207,forward_address,town_state_fallback,NO
+16,726,Chikkaballapur,742,Chickkaballapura APMC,"Prasad Hospital, Chikkaballapur, NH-69, ಕರೇಕಲ್ಲಹಳ್ಳಿ, Gauribidanuru, Gauribidanuru taluk, Chikkaballapura, Karnataka, 561208, India",13.6102243,77.5127721,561208,forward_address,town_fallback,NO
+16,726,Chikkaballapur,743,Chintamani APMC,"Dhanush Hospital, Chintamani, Filter Bed Road, Chintamani, Chintamani taluk, Chikkaballapura, Karnataka, 563125, India",13.3979258,78.0533166,563125,forward_address,town_fallback,NO
+16,726,Chikkaballapur,492,Gauribidanur APMC,"Gauribidanur, Railway Station Road, ಕರೇಕಲ್ಲಹಳ್ಳಿ, Gauribidanuru, Gauribidanuru taluk, Chikkaballapura, Karnataka, 561208, India",13.6135466,77.5131431,561208,forward_address,town_state_fallback,NO
+16,727,Bengaluru Rural,489,Doddaballapur APMC,"Doddaballapura, Doddaballapura taluk, Bengaluru North, Karnataka, 561203, India",13.2929583,77.5431463,561203,forward_address,town_fallback,NO
+16,727,Bengaluru Rural,3151,Hoskote APMC,"Hoskote, Hosakote taluk, Bengaluru North, Karnataka, 562114, India",13.0730140,77.7921381,562114,forward_address,town_fallback,NO
+16,728,Bengaluru South,690,Channapatna APMC,"Channapatna, Railway Station Road, Channapattana, Channapattana taluk, Bengaluru South, Karnataka, 571500, India",12.6593727,77.2038931,571500,forward_address,town_fallback,NO
+16,728,Bengaluru South,691,Kanakapura APMC,"Kanakapura, Kanakapura taluk, Bengaluru South, Karnataka, 562117, India",12.5450268,77.4199095,562117,forward_address,town_fallback,NO
+16,728,Bengaluru South,745,Ramanagara APMC,"Ramanagara, Ramanagara taluk, Bengaluru South, Karnataka, 571511, India",12.7252766,77.2804797,571511,forward_address,town_fallback,NO
+16,243,Bengaluru,99,Bengaluru APMC,"Doctor B R Ambedkar Veedhi, High Grounds, Sampangirama Nagar, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560001, India",12.9767936,77.5900820,560001,reverse_latlon,town_fallback,NO
+16,243,Bengaluru,100,Binny Mill (FF&V) Bengaluru APMC,"Binny Mill, Tank Bund Road, Nagamma Nagar, Binnypete, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560023, India",12.9706230,77.5662423,560023,forward_address,town_fallback,NO
+16,269,Yadgir,729,Shahapur APMC,"Shahapur Court, Court Road, Halisagara, Shahapura, Shahapura taluku, Yadgir, Karnataka, 585223, India",16.7100105,76.8438455,585223,forward_address,town_fallback,NO
+16,269,Yadgir,730,Shorapur APMC,"SH60, Rangampet, Siddapura, Shorapur, Yadgir, Karnataka, 585224, India",16.5476954,76.7379578,585224,reverse_latlon,town_fallback,NO
+16,269,Yadgir,732,Yadgir APMC,"Yadgir, Railway Platform Bridge, Yadgiri, Yadagiri taluku, Yadgir, Karnataka, 585201, India",16.7446491,77.1297018,585201,forward_address,town_fallback,NO
+16,242,Bagalkot,686,Badami APMC,"Government Hospital, Badami, Station Road, Agastya Tirtha, Badami, Badami taluku, Bagalkote, Karnataka, 587201, India",15.9216682,75.6778945,587201,forward_address,town_fallback,NO
+16,242,Bagalkot,685,Bagalkot APMC,"District Hospital Blood Bank, Bagalkot, Bahanpur - Gadankeri Highway, Vidyagiri, Bagalkote, Bagalakote taluk, Bagalkote, Karnataka, 587101, India",16.1652880,75.6603433,587101,forward_address,town_fallback,NO
+16,242,Bagalkot,3279,Bilagi APMC,"Taluka Hospital Bilagi, SH124, Siddapura, Bilagi, Bagalkote, Karnataka, 587116, India",16.3504502,75.6104693,587116,forward_address,town_fallback,NO
+16,242,Bagalkot,687,Hungund APMC,"Hungund Government Hospital, SH60, Hunagund, Hunagunda taluku, Bagalkote, Karnataka, 587118, India",16.0668900,76.0597410,587118,forward_address,town_fallback,NO
+16,242,Bagalkot,688,Jamakhandi APMC,"Jamakhandi, Jamakhandi taluku, Bagalkote, Karnataka, 587301, India",16.5038960,75.2910386,587301,forward_address,town_state_fallback,NO
+16,242,Bagalkot,689,Mahalingapur APMC,"Mahalingapur CHC, SH54, Mahalingapura, Rabakavi Banahatti taluku, Bagalkote, Karnataka, 587312, India",16.3792441,75.1148823,587312,forward_address,town_fallback,NO
+16,242,Bagalkot,4743,Mudhol APMC,"Mudhol Government Hospital, SH18, Soragaon, Mudhola taluku, Bagalkote, Karnataka, 587313, India",16.3427772,75.2691965,587313,forward_address,town_fallback,NO
+16,245,Bellary,103,Ballari APMC,"Ballari, Bellary taluk, Ballari, Karnataka, 583101, India",15.1430224,76.9173277,583101,forward_address,town_fallback,NO
+16,245,Bellary,3282,Kampli APMC,"Kampli Government Hospital, SH49, Kampli, Kampli taluk, Ballari, Karnataka, 583132, India",15.4064959,76.6036531,583132,forward_address,town_fallback,NO
+16,245,Bellary,102,SIRGUPPA APMC,"Siruguppa Road, Havambhavi, Ballari, Bellary taluk, Ballari, Karnataka, 583275, India",15.1665896,76.9134341,583275,forward_address,town_fallback,NO
+16,246,Bidar,705,Aurad APMC,"Aurad, Aurad taluku, Bidar, Karnataka, 585326, India",18.2501660,77.4067389,585326,reverse_latlon,town_fallback,NO
+16,246,Bidar,512,Basava Kalayana APMC,"Basavanna, SH11, Tripuranta, Thriparantha, Basavakalyan, Basavakalyana taluku, Bidar, Karnataka, 585327, India",17.8426595,76.9433043,585327,forward_address,town_fallback,NO
+16,246,Bidar,704,Bhalki APMC,"Bhalki, Ramatirtha Vadi, Bhalki taluku, Bidar, Karnataka, 585328, India",18.0158505,77.1979389,585328,reverse_latlon,town_fallback,NO
+16,246,Bidar,104,Bidar APMC,"Bidar, Bidar taluku, Bidar, Karnataka, 585401, India",17.9149369,77.4880494,585401,forward_address,town_fallback,NO
+16,246,Bidar,703,Humanabad APMC,"Humanabad, NH65, Humanabadh, Janata Nagara, Chittaguppa taluku, Bidar, Karnataka, 585330, India",17.7715078,77.1393693,585330,forward_address,town_fallback,NO
+16,250,Chitradurga,714,Challakere APMC,"Challakere, Challakere taluku, Chitradurga, Karnataka, 577522, India",14.3167885,76.6521533,577522,forward_address,town_fallback,NO
+16,250,Chitradurga,713,Chitradurga APMC,"Chitradurga, Chitradurga taluku, Chitradurga, Karnataka, 577501, India",14.2266443,76.4005122,577501,forward_address,town_fallback,NO
+16,250,Chitradurga,715,Hiriyur APMC,"Hiriyur, Hiriyuru taluk, Chitradurga, Karnataka, 572143, India",13.9443237,76.6167407,572143,forward_address,town_fallback,NO
+16,250,Chitradurga,3152,Holalkere APMC,"Holalkere, Holalkere taluk, Chitradurga, Karnataka, 577526, India",14.0428326,76.1844875,577526,forward_address,town_fallback,NO
+16,250,Chitradurga,493,Hosadurga APMC,"Hosadurga, Hosadurga taluku, Chitradurga, Karnataka, 577527, India",13.7987759,76.2831034,577527,forward_address,town_fallback,NO
+16,250,Chitradurga,3756,Rampura APMC,"Government Hospital Rampura, SH131, Ramapura, Molakalmuru taluku, Chitradurga, Karnataka, 577540, India",14.8832798,76.7824500,577540,forward_address,town_fallback,NO
+16,251,Davangere,721,Channagiri APMC,"Channagiri Road, Davanagere, Davanagere Taluku, Davanagere, Karnataka, 577002, India",14.4313535,75.9207611,577002,forward_address,town_fallback,NO
+16,251,Davangere,106,Davangere APMC,"Davangere APMC Wholesale Vegetable Market, SH76, Davangere City Corporation Offices, K.B. Extension, Davanagere, Davanagere Taluku, Davanagere, Karnataka, 577002, India",14.4618879,75.9314156,577002,forward_address,exact_apmc,NO
+16,251,Davangere,484,HarappanaHalli APMC,"Harapanahalli, Harapanahalli taluku, Vijayanagara, Karnataka, 583131, India",14.7880219,75.9880320,583131,forward_address,town_state_fallback,NO
+16,251,Davangere,348,Harihara APMC,"Harihara Davangere Bypass, Nituvalli, Davanagere, Davanagere Taluku, Davanagere, Karnataka, 577002, India",14.4315383,75.9347215,577002,forward_address,town_fallback,NO
+16,251,Davangere,485,Honnali APMC,"Honnali, Honnali taluku, Davanagere, Karnataka, 577217, India",14.2389785,75.6457434,577217,forward_address,town_state_fallback,NO
+16,251,Davangere,722,Jagalur APMC,"KSRTC Jagalur-Bethur Road Station, SH65, Anekonda, K.B. Extension, Davanagere, Davanagere Taluku, Davanagere, Karnataka, 577001, India",14.4806953,75.9314591,577001,forward_address,town_fallback,NO
+16,252,Dharwad,108,APMC Hubballi,"APMC BRT Station, Pune Bangalore Road, Navanagar, Amaragol, Hubballi Urban Taluku, Dharwad, Karnataka, 580025, India",15.3936714,75.0921536,580025,forward_address,exact_apmc,NO
+16,252,Dharwad,723,APMC Kundagol,"Kundagol Cross, NH52, Bidnal, Hubballi, Hubballi Urban Taluku, Dharwad, Karnataka, 580020, India",15.3141171,75.1606321,580020,forward_address,town_fallback,NO
+16,252,Dharwad,505,Annigeri APMC,"Annigeri, Annigeri taluku, Dharwad, Karnataka, 582201, India",15.4260116,75.4333351,582201,forward_address,town_fallback,NO
+16,252,Dharwad,107,Dharwar APMC,"Dharwad, Dharawada taluku, Dharwad, Karnataka, 580001, India",15.4540505,75.0066516,580001,forward_address,town_fallback,NO
+16,252,Dharwad,507,Kalaghatagi APMC,"Kalaghatagi, Kalaghatagi taluku, Dharwad, Karnataka, 581204, India",15.1818921,74.9718465,581204,forward_address,town_fallback,NO
+16,253,Gadag,725,Gadag APMC,"Gadag-Betageri, Gadag taluk, Gadag, Karnataka, 582101, India",15.4221812,75.6376639,582101,forward_address,town_fallback,NO
+16,253,Gadag,724,Laxmeshwar APMC,"Lakshmeshwar KSRTC Bus stand, SH6, Bastibana, Lakshmeshvara, Lakshmeshvara taluku, Gadag, Karnataka, 582116, India",15.1237300,75.4741167,582116,forward_address,town_fallback,NO
+16,253,Gadag,727,Mundaragi APMC,"Mundaragi, Mundargi taluku, Gadag, Karnataka, 582118, India",15.2051817,75.8840183,582118,forward_address,town_fallback,NO
+16,253,Gadag,726,Nargunda APMC,"Naragunda, Naragunda taluk, Gadag, Karnataka, 582207, India",15.7220381,75.3846247,582207,forward_address,town_fallback,NO
+16,253,Gadag,506,Rona APMC,"Ron, Rona taluku, Gadag, Karnataka, 582209, India",15.6996944,75.7349912,582209,forward_address,town_fallback,NO
+16,254,Hassan,3403,Arakalgud APMC,"Government Hospital Arakalgud, SH8, Arkalgud, Arakalagudu taluk, Hassan, Karnataka, 573102, India",12.7628914,76.0628490,573102,forward_address,town_fallback,NO
+16,254,Hassan,734,Arasikere APMC,"Arasikere, Arasikere taluku, Hassan, Karnataka, 573103, India",13.3159809,76.2568490,573103,forward_address,town_fallback,NO
+16,254,Hassan,737,Belur APMC,"Belur, Beluru taluk, Hassan, Karnataka, 573115, India",13.1645671,75.8634851,573115,forward_address,town_fallback,NO
+16,254,Hassan,501,Channarayapatna APMC,"Channarayapatna, SH8, Guramaranahalli, Channarayapattana taluk, Hassan, Karnataka, 573116, India",12.8927148,76.3939638,573116,forward_address,town_fallback,NO
+16,254,Hassan,735,Hassan APMC,"Hassan, Hasana taluk, Hassan, Karnataka, 573201, India",13.0070817,76.0992703,573201,forward_address,town_fallback,NO
+16,254,Hassan,736,Holenarsipura APMC,"Holenarasipura, Hole Narasipura taluk, Hassan, Karnataka, 573211, India",12.7852158,76.2431266,573211,forward_address,town_fallback,NO
+16,254,Hassan,502,Sakaleshpura APMC,"Sakaleshpura, Sakaleshapura taluk, Hassan, Karnataka, 573134, India",12.9434349,75.7862318,573134,forward_address,town_fallback,NO
+16,255,Haveri,349,Byadagi APMC,"Byadagi, Byadagi taluk, Haveri, Karnataka, 581106, India",14.6719843,75.4858218,581106,forward_address,town_fallback,NO
+16,255,Haveri,510,Hanagal APMC,"Hanagalla, Hanagal taluk, Haveri, Karnataka, 581104, India",14.7653513,75.1244336,581104,forward_address,town_fallback,NO
+16,255,Haveri,109,Haveri APMC,"Haveri, Haveri taluku, Haveri, Karnataka, 581110, India",14.7874825,75.3996731,581110,forward_address,town_fallback,NO
+16,255,Haveri,738,Hirekerur APMC,"Hirekerur Government Hospital, SH62, Chikkeruru, Hirekeruru taluk, Haveri, Karnataka, 581111, India",14.4562395,75.3952205,581111,forward_address,town_fallback,NO
+16,255,Haveri,110,Ranebennur APMC,"Ranebennur, Ranebennuru taluk, Haveri, Karnataka, 581115, India",14.6165795,75.6341529,581115,forward_address,town_fallback,NO
+16,255,Haveri,508,Savanur APMC,"Savanuru, Savanura taluk, Haveri, Karnataka, 581118, India",14.9742418,75.3360801,581118,forward_address,town_fallback,NO
+16,255,Haveri,1604,Shiggoan APMC,"Shiggaon, Shiggaon taluk, Haveri, Karnataka, 581205, India",14.9899007,75.2234815,581205,forward_address,town_fallback,NO
+16,258,Kolar,744,Bangarpet APMC,"Bangarapete, Bangarapet taluk, Kolar, Karnataka, 563114, India",12.9882200,78.1812561,563114,forward_address,town_fallback,NO
+16,258,Kolar,112,Kolar APMC,"Kolar, S.N.R Hospital Road, Harohalli, Kolar, Kolar taluk, Kolar, Karnataka, 563101, India",13.1239930,78.1329276,563101,forward_address,town_fallback,NO
+16,258,Kolar,490,Malur APMC,"Maluru, Maluru taluk, Kolar, Karnataka, 562116, India",13.0058697,77.9393648,562116,forward_address,town_fallback,NO
+16,258,Kolar,1602,Mulbagal APMC,"Mulabagilu, Mulubagilu taluk, Kolar, Karnataka, 563131, India",13.1660479,78.3927241,563131,forward_address,town_fallback,NO
+16,258,Kolar,491,Srinivasapur APMC,"585215, Hunasagi taluka, Yadgir, Karnataka, India",16.4480187,76.5282947,585215,india_post,pincode_fallback,NO
+16,259,Koppal,111,Gangavathi APMC,"Gangavathi, Gangavati taluku, Koppal, Karnataka, 583227, India",15.4308872,76.5319723,583227,forward_address,town_fallback,NO
+16,259,Koppal,4723,Kanakagiri APMC,"Kanakagiri, Kanakagiri taluku, Koppal, Karnataka, 584119, India",15.5696792,76.4189879,584119,forward_address,town_fallback,NO
+16,259,Koppal,4669,Karatagi APMC,"Karatagi, Karatagi taluku, Koppal, Karnataka, 583229, India",15.6081507,76.6588160,583229,forward_address,town_fallback,NO
+16,259,Koppal,113,Koppal APMC,"Koppala, Koppala taluku, Koppal, Karnataka, 583231, India",15.3484144,76.1547421,583231,forward_address,town_fallback,NO
+16,259,Koppal,747,Kustagi APMC,"Kushtagi, Kushtagi taluk, Koppal, Karnataka, 583277, India",15.7571579,76.1906820,583277,forward_address,town_fallback,NO
+16,259,Koppal,746,Yalburga APMC,"Yelburga, Yelaburga taluku, Koppal, Karnataka, 583236, India",15.6152511,76.0127786,583236,forward_address,town_fallback,NO
+16,261,Mandya,499,K.R. Pet APMC,"Krishnarajpet Government Hospital, SH85, Krishnarajapete, Krishnarajapete taluk, Mandya, Karnataka, 571426, India",12.6543220,76.4850680,571426,forward_address,town_fallback,NO
+16,261,Mandya,749,Maddur APMC,"Maddur, Madduru taluk, Mandya, Karnataka, 571428, India",12.5848984,77.0448679,571428,forward_address,town_fallback,NO
+16,261,Mandya,3758,Malavalli APMC,"Malavalli, Malavalli taluk, Mandya, Karnataka, 571430, India",12.3864073,77.0589464,571430,forward_address,town_fallback,NO
+16,261,Mandya,748,Mandya APMC,"Mandya, Mandya taluk, Mandya, Karnataka, 571401, India",12.5238888,76.8961961,571401,forward_address,town_fallback,NO
+16,261,Mandya,500,Nagamangala APMC,"Nagamangala, Nagamangala taluk, Mandya, Karnataka, 571432, India",12.8196077,76.7542189,571432,forward_address,town_fallback,NO
+16,261,Mandya,1603,Pandavapura APMC,"Pandavapura, Pandavapura taluk, Mandya, Karnataka, 571434, India",12.5011414,76.6731501,571434,forward_address,town_fallback,NO
+16,261,Mandya,2030,Srirangapattana APMC,"Ganjam, Srirangapattana taluk, Mandya, Karnataka, 571477, India",12.4020751,76.6989428,571477,reverse_latlon,town_fallback,NO
+16,264,Raichur,3362,Devadurga APMC,"Devadurga taluk, Raichur, Karnataka, 584111, India",16.4175742,76.9320221,584111,reverse_latlon,town_fallback,NO
+16,264,Raichur,752,Lingasugur APMC,"Lingasugur, Lingasuguru taluku, Raichur, Karnataka, 584122, India",16.1563000,76.5242000,584122,forward_address,town_fallback,NO
+16,264,Raichur,118,Manvi APMC,"Manvi, Manvi taluku, Raichur, Karnataka, 584123, India",15.9967483,77.0481181,584123,forward_address,town_fallback,NO
+16,264,Raichur,116,Raichur APMC,"Raichur, Rayachuru taluku, Raichur, Karnataka, 584101, India",16.1983225,77.3527444,584101,forward_address,town_fallback,NO
+16,264,Raichur,117,Sindhanur APMC,"Sindhanur, Sindhanuru taluku, Raichur, Karnataka, 584128, India",15.7685584,76.7549926,584128,forward_address,town_fallback,NO
+16,268,Udupi,495,Karkala APMC,"Karkala, Karkala taluk, Udupi, Karnataka, 574104, India",13.2145414,74.9951861,574104,forward_address,town_fallback,NO
+16,268,Udupi,810,Kundapura APMC,"Kundapura, Railway Station Road, Kandhavara, Koni, Kundapura, Udupi, Karnataka, 576211, India",13.6133737,74.7286856,576211,forward_address,town_fallback,NO
+16,268,Udupi,823,Udupi APMC,"Udupi, Udupi taluku, Udupi, Karnataka, 576101, India",13.3419169,74.7473232,576101,forward_address,town_fallback,NO
+16,699,Vijayanagara,513,H.B. Halli APMC,"Hagaribommanahalli, Hagari Bommanahalli taluk, Vijayanagara, Karnataka, 583212, India",15.0468189,76.2117626,583212,forward_address,town_fallback,NO
+16,699,Vijayanagara,702,Hoovinahadagali APMC,"Huvina Hadagali, Huvina Hadagali taluk, Vijayanagara, Karnataka, 583219, India",15.0206240,75.9318973,583219,forward_address,town_fallback,NO
+16,699,Vijayanagara,701,Hospet APMC,"Hosapete, Hosapete taluk, Vijayanagara, Karnataka, 583201, India",15.2664930,76.3872297,583201,forward_address,town_fallback,NO
+16,699,Vijayanagara,700,Kottur APMC,"Kotturu, Kotturu taluku, Vijayanagara, Karnataka, 583134, India",14.8243692,76.2252832,583134,forward_address,town_fallback,NO
+16,699,Vijayanagara,4733,Kudligi APMC,"Kudligi, Kudligi taluku, Vijayanagara, Karnataka, 583135, India",14.9050763,76.3844473,583135,forward_address,town_fallback,NO
+16,699,Vijayanagara,3759,Sandur APMC,"Sanduru, Sanduru taluk, Ballari, Karnataka, 583119, India",15.0832754,76.5434110,583119,forward_address,town_state_fallback,NO
