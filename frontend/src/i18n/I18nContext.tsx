@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import {
   LANGUAGES,
   TRANSLATIONS,
@@ -25,11 +25,15 @@ function loadInitialLang(): LanguageCode {
   } catch {
     // Ignore storage errors
   }
-  return "en";
+  return "kn";
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<LanguageCode>(loadInitialLang);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   const setLang = (code: LanguageCode) => {
     setLangState(code);
