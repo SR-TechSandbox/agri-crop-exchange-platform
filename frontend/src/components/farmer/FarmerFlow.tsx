@@ -10,7 +10,6 @@ import {
   Droplets,
   Flame,
   Flower2,
-  History,
   Leaf,
   Loader2,
   Lock,
@@ -152,7 +151,6 @@ export function FarmerFlow() {
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [recentLots, setRecentLots] = useState<RecentLotItem[]>(loadRecentLots);
-  const [trackInput, setTrackInput] = useState("");
   const [activeEventId, setActiveEventId] = useState<string | null>(null);
 
   // Step 1: Category & Crop Picker
@@ -277,14 +275,6 @@ export function FarmerFlow() {
     } catch {
       // Ignore storage errors
     }
-  };
-
-  const handleTrackSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = trackInput.trim();
-    if (!cleaned) return;
-    setActiveEventId(cleaned);
-    setStep(3);
   };
 
   const handlePublish = async (e: React.FormEvent) => {
@@ -412,58 +402,6 @@ export function FarmerFlow() {
         />
       ) : (
         <>
-
-      {/* Quick Track by Event ID + Recent Lots */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all hover:border-violet-300 hover:shadow-md">
-        <form
-          onSubmit={handleTrackSubmit}
-          className="flex flex-col gap-2 sm:flex-row sm:items-center"
-        >
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={trackInput}
-              onChange={(e) => setTrackInput(e.target.value)}
-              placeholder={t("trackPlaceholder")}
-              className="tap-target w-full rounded-xl border border-slate-300 pl-9 pr-3 text-sm focus:border-violet-600 focus:outline-none"
-            />
-          </div>
-          <button
-            type="submit"
-            className="tap-target cursor-pointer rounded-xl border border-violet-600 bg-violet-600 px-4 text-xs font-bold text-white shadow-sm transition hover:bg-violet-700"
-          >
-            {t("trackBtn")}
-          </button>
-        </form>
-
-        {recentLots.length > 0 && (
-          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
-              <History className="h-3.5 w-3.5" />
-              {t("recentLots")}
-            </span>
-            {recentLots.map((lot) => (
-              <button
-                key={lot.event_id}
-                type="button"
-                onClick={() => {
-                  setActiveEventId(lot.event_id);
-                  setStep(3);
-                }}
-                className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
-                  activeEventId === lot.event_id && step === 3
-                    ? "border-violet-600 bg-violet-600 text-white"
-                    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700"
-                }`}
-              >
-                <span className="font-mono">{lot.event_id}</span> ·{" "}
-                {getLocalizedCropName(lot.commodity_name, lang)} ({lot.quantity_kg}kg)
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
 
       {/* Stepper Header */}
       <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1.5">

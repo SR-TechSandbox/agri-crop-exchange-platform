@@ -42,7 +42,8 @@ export function Header({
     },
     {
       id: "buyer",
-      primary: t("roleBuyer"),
+      primary: t("roleBuyerShort"),
+      secondary: t("roleBuyerSub"),
       shortLabel: t("roleBuyerShort"),
       icon: Store,
     },
