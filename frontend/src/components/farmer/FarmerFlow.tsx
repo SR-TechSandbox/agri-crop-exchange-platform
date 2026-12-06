@@ -1,24 +1,15 @@
 import {
   AlertCircle,
-  Apple,
   ArrowLeft,
-  Bean,
-  Carrot,
   ChevronDown,
   ChevronUp,
   ClipboardList,
-  Droplets,
-  Flame,
-  Flower2,
-  Leaf,
   Loader2,
   Lock,
   MapPin,
   PlusCircle,
-  Search,
   ShieldAlert,
   Sliders,
-  Wheat,
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -27,9 +18,7 @@ import { useI18n } from "../../i18n/I18nContext";
 import {
   getCategoryTranslationKey,
   getLocalizedCropName,
-  matchesCropQuery,
 } from "../../i18n/cropTranslations";
-import type { TranslationKey } from "../../i18n/translations";
 import type {
   Commodity,
   CommodityCategory,
@@ -37,6 +26,7 @@ import type {
   PincodeInfo,
   SellMode,
 } from "../../types/api";
+import { CropSelector } from "../CropSelector";
 import { FarmerOrdersView } from "./FarmerOrdersView";
 import { LotTracker } from "./LotTracker";
 
@@ -50,62 +40,6 @@ interface RecentLotItem {
 
 const RECENT_LOTS_KEY = "cropxchange_recent_lots";
 const DISCLOSURE_DISMISSED_KEY = "cropxchange_disclosure_dismissed";
-
-const CATEGORIES: {
-  id: CommodityCategory;
-  labelKey: TranslationKey;
-  icon: typeof Carrot;
-  iconBadgeClass: string;
-}[] = [
-  {
-    id: "Vegetables",
-    labelKey: "catVegetables",
-    icon: Carrot,
-    iconBadgeClass: "bg-violet-50 text-violet-700",
-  },
-  {
-    id: "Fruits",
-    labelKey: "catFruits",
-    icon: Apple,
-    iconBadgeClass: "bg-rose-50 text-rose-700",
-  },
-  {
-    id: "Grains/Millets",
-    labelKey: "catGrains",
-    icon: Wheat,
-    iconBadgeClass: "bg-emerald-50 text-emerald-700",
-  },
-  {
-    id: "Pulses",
-    labelKey: "catPulses",
-    icon: Bean,
-    iconBadgeClass: "bg-indigo-50 text-indigo-700",
-  },
-  {
-    id: "Spices",
-    labelKey: "catSpices",
-    icon: Flame,
-    iconBadgeClass: "bg-teal-50 text-teal-700",
-  },
-  {
-    id: "Oilseeds",
-    labelKey: "catOilseeds",
-    icon: Droplets,
-    iconBadgeClass: "bg-violet-50 text-violet-700",
-  },
-  {
-    id: "Plantation/Flowers",
-    labelKey: "catPlantation",
-    icon: Flower2,
-    iconBadgeClass: "bg-purple-50 text-purple-700",
-  },
-  {
-    id: "Other",
-    labelKey: "catOther",
-    icon: Leaf,
-    iconBadgeClass: "bg-slate-100 text-slate-700",
-  },
-];
 
 const QTY_PRESETS = [250, 500, 750, 1500, 3000];
 
@@ -157,7 +91,6 @@ export function FarmerFlow() {
   const [commodities, setCommodities] = useState<Commodity[]>([]);
   const [commoditiesLoading, setCommoditiesLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<CommodityCategory | null>(null);
-  const [cropSearch, setCropSearch] = useState("");
   const [selectedCrop, setSelectedCrop] = useState<Commodity | null>(null);
 
   // Step 2: Price-Free Lot Details
@@ -244,24 +177,6 @@ export function FarmerFlow() {
     for (const c of commodities) map[c.id] = c;
     return map;
   }, [commodities]);
-
-  const countsByCategory = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const c of commodities) {
-      counts[c.category] = (counts[c.category] ?? 0) + 1;
-    }
-    return counts;
-  }, [commodities]);
-
-  const filteredCrops = useMemo(() => {
-    return commodities.filter((c) => {
-      if (selectedCategory && c.category !== selectedCategory) return false;
-      if (cropSearch.trim() && !matchesCropQuery(c.name, cropSearch)) {
-        return false;
-      }
-      return true;
-    });
-  }, [commodities, selectedCategory, cropSearch]);
 
   const parsedQty = Number(quantityKg) || 0;
   const autoSellMode: SellMode =
@@ -447,92 +362,21 @@ export function FarmerFlow() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            {CATEGORIES.map(({ id, labelKey, icon: Icon, iconBadgeClass }) => {
-              const selected = selectedCategory === id;
-              const cropCount = countsByCategory[id] ?? 0;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() =>
-                    setSelectedCategory((prev) => (prev === id ? null : id))
-                  }
-                  className={`flex min-h-[70px] cursor-pointer items-center gap-2.5 rounded-2xl border p-3 text-left transition-all hover:border-violet-300 hover:shadow-md ${
-                    selected
-                      ? "border-violet-600 bg-violet-50/70 ring-2 ring-violet-600"
-                      : "border-slate-200 bg-white shadow-sm"
-                  }`}
-                >
-                  <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                      selected
-                        ? "bg-violet-600 text-white"
-                        : iconBadgeClass
-                    }`}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="truncate text-xs font-bold text-slate-900">
-                      {t(labelKey)}
-                    </div>
-                    <span className="mt-0.5 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                      {cropCount} {t("cropsUnit")}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={cropSearch}
-              onChange={(e) => setCropSearch(e.target.value)}
-              placeholder={t("cropSearchPlaceholder")}
-              className="tap-target w-full rounded-xl border border-slate-300 pl-9 pr-3 text-sm focus:border-violet-600 focus:outline-none"
-            />
-          </div>
-
-          {commoditiesLoading ? (
-            <div className="flex items-center justify-center py-8 text-sm text-slate-500">
-              <Loader2 className="mr-2 h-4 w-4 animate-spin text-violet-600" />{" "}
-              {t("loadingCrops")}
-            </div>
-          ) : (
-            <div className="grid max-h-80 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3">
-              {filteredCrops.map((crop) => {
-                const localized = getLocalizedCropName(crop.name, lang);
-                const isSelected = selectedCrop?.id === crop.id;
-                return (
-                  <button
-                    key={crop.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedCrop(crop);
-                      setStep(2);
-                    }}
-                    className={`tap-target flex cursor-pointer flex-col items-start justify-center rounded-xl border px-3 py-2 text-left transition hover:border-violet-300 hover:shadow-sm ${
-                      isSelected
-                        ? "border-violet-600 bg-violet-50/70 ring-2 ring-violet-600"
-                        : "border-slate-200 bg-white hover:bg-violet-50/40"
-                    }`}
-                  >
-                    <span className="text-sm font-bold text-slate-900">
-                      {localized}
-                    </span>
-                    <span className="text-[11px] text-slate-500">
-                      {lang !== "en" ? `${crop.name} · ` : ""}
-                      {t(getCategoryTranslationKey(crop.category))}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+          <CropSelector
+            commodities={commodities}
+            loading={commoditiesLoading}
+            selectedCategory={selectedCategory ?? "ALL"}
+            onSelectCategory={(cat) =>
+              setSelectedCategory(cat === "ALL" ? null : cat)
+            }
+            selectedCrop={selectedCrop}
+            onSelectCrop={(crop) => {
+              setSelectedCrop(crop);
+              if (crop) {
+                setStep(2);
+              }
+            }}
+          />
         </div>
       )}
 
